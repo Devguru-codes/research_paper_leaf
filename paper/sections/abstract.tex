@@ -9,7 +9,8 @@ without strips shows that much of this last step comes from the deeper head; the
 (2--3 points on two datasets) is consistent but not statistically significant. Measuring the leaf's geometry explicitly,
 with a module we introduce, brings no detectable benefit. In a pre-registered replication on LeafSnap30, strip pooling again beats
 the standard network ($+4.1$ points; $+5.8$ after removing duplicated photographs we found in that test set) and the leaf mask
-matters less, as predicted; the module with measured geometry misses significance there. The gains are small or
+matters less, as predicted; the module with measured geometry misses significance there. On ConvNeXt-T, strip pooling keeps its lead
+when both models are trained with strong augmentation or with MixStyle, a published domain-generalisation method. The gains are small or
 uncertain on other backbones, and the biology foundation model BioCLIP~2 reaches 79\% without any training on our leaves.
 Studio accuracy is therefore no guide to accuracy on phone photographs, and the choice of pre-trained model matters more than
 the pooling design. Code and run outputs are available at \url{https://github.com/Devguru-codes/research_paper_leaf}.

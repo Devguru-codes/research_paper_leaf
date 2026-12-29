@@ -135,7 +135,10 @@ plain (15/15), the leaf mask a further $+2.4$ [$-0.3$, $+5.0$] (13/15), and stri
 on the same seeds without this augmentation ($+4.4$), as expected for a model that has seen varied backgrounds, but the change is not resolved
 ($-2.0$ [$-4.4$, $+0.4$]). \SVA{} reaches 55.2\%, not distinguishable from strip pooling ($+1.9$, 13/15).
 
-%MIXSTYLE%
+\paragraph{MixStyle} (3 seeds; \cref{tab:strongaug}). This published domain-generalisation method, used with its default settings, raises plain by $5.7$ points [$+4.1$, $+7.4$] on raw photographs
+(15/15), to 39.3\%. Strip pooling trained with it reaches 50.3\%, $11.1$ points [$+7.2$, $+15.0$] above plain with MixStyle (15/15), and $2.5$ points [$-0.2$, $+5.2$] above strip pooling
+without it (13/15). On masked photographs the three differences are $+4.5$, $+5.9$ and $+2.5$ points. MixStyle thus helps, but does not replace the token head, and for plain it helps somewhat less than strong
+augmentation (difference $2.8$ [$0.0$, $+5.5$]; unplanned comparison). We did not combine the two.
 
 \paragraph{No rotation augmentation} (5 seeds, mask pooling 3). The models with a token head keep their gain: plain 32.1\%, slab-only 43.2\%, strip pooling 43.9\%, \SVA{} 45.5\% on raw
 photographs. Mask pooling adds $+8.2$ [$+4.5$, $+11.9$] over plain (15/15), and the token heads a further $+3.7$ to $+7.3$ (14--15/15). On rotated studio images they are also more
@@ -153,8 +156,8 @@ and 13.0\% on raw field photographs. This is our implementation on another datas
 
 \begin{table}[t]
 \centering
-\caption{Standard vs.\ strong (background compositing + blur + noise) augmentation, ConvNeXt-T,
-5 folds $\times$ 3 seeds, \%. MedLeaf-C: seed 0; not run for patch pooling with strong augmentation.}
+\caption{Standard training, strong augmentation (background compositing + blur + noise) and MixStyle, ConvNeXt-T,
+5 folds $\times$ 3 seeds, \%. MedLeaf-C: seed 0; not run for patch pooling with strong augmentation or with MixStyle.}
 \label{tab:strongaug}
 \small
 \input{figures/tab_strongaug.tex}

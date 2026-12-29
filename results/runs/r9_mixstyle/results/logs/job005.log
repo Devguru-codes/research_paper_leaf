@@ -1,0 +1,51 @@
+src.train --set exp="mixstyle" protocol="grouped" epochs=40 batch_size=32 workers=3 backbone="convnext_tiny" fold=2 seed=0 mixstyle=true tag="mixstyle" evals=["crossdomain"] variant="strip"
+/kaggle/working/proj/src/models/esa.py:260: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.enc = nn.TransformerEncoder(layer, depth)
+/kaggle/working/proj/src/train.py:164: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+{"epoch": 0, "train_ce": 3.194566193379854, "train_vein": 0.3901700024542056, "time": 31.90392541885376}
+{"epoch": 1, "train_ce": 1.7573310136795044, "train_vein": 0.28263422219376816, "time": 52.51750469207764}
+{"epoch": 2, "train_ce": 0.8959397265785619, "train_vein": 0.2660719775839856, "time": 72.61553478240967}
+{"epoch": 3, "train_ce": 0.7881936509358255, "train_vein": 0.26271043404152516, "time": 92.29475712776184}
+{"epoch": 4, "train_ce": 0.7394632179486124, "train_vein": 0.2595128989533374, "time": 112.11449551582336}
+{"epoch": 5, "train_ce": 0.7150176810590845, "train_vein": 0.25841469631383296, "time": 131.99078464508057}
+{"epoch": 6, "train_ce": 0.6995608587014047, "train_vein": 0.25708617818982976, "time": 151.92640686035156}
+{"epoch": 7, "train_ce": 0.685901917909321, "train_vein": 0.25697954783314153, "time": 171.70850133895874}
+{"epoch": 8, "train_ce": 0.6872993456689935, "train_vein": 0.25555653870105743, "time": 191.6121723651886}
+{"epoch": 9, "train_ce": 0.6769715500505347, "train_vein": 0.25591305211970683, "time": 211.53473687171936}
+{"epoch": 10, "train_ce": 0.6730334068599501, "train_vein": 0.255641821967928, "time": 231.49518942832947}
+{"epoch": 11, "train_ce": 0.6729325761920527, "train_vein": 0.25565557770038905, "time": 251.50473809242249}
+{"epoch": 12, "train_ce": 0.6642281993439323, "train_vein": 0.2551251402811, "time": 271.51385974884033}
+{"epoch": 13, "train_ce": 0.6610388410718817, "train_vein": 0.2549450742570977, "time": 291.4080984592438}
+{"epoch": 14, "train_ce": 0.6653545389049932, "train_vein": 0.2546733951098041, "time": 311.11968755722046}
+{"epoch": 15, "train_ce": 0.6601291769429257, "train_vein": 0.25427532980316564, "time": 330.8630015850067}
+{"epoch": 16, "train_ce": 0.6596362684902392, "train_vein": 0.25371506535693217, "time": 350.5787317752838}
+{"epoch": 17, "train_ce": 0.6563661710212105, "train_vein": 0.25401355835952255, "time": 370.48448300361633}
+{"epoch": 18, "train_ce": 0.6619052024264085, "train_vein": 0.2546137085086421, "time": 390.4327914714813}
+{"epoch": 19, "train_ce": 0.6559216176208696, "train_vein": 0.25347987444777237, "time": 410.19172859191895}
+{"epoch": 20, "train_ce": 0.6527781251229738, "train_vein": 0.25389776300442846, "time": 430.11982822418213}
+{"epoch": 21, "train_ce": 0.6521470609464144, "train_vein": 0.2536217197775841, "time": 450.0853695869446}
+{"epoch": 22, "train_ce": 0.6530549886979555, "train_vein": 0.2532362992826261, "time": 469.99516248703003}
+{"epoch": 23, "train_ce": 0.6516008094737404, "train_vein": 0.25325293525269155, "time": 489.7579050064087}
+{"epoch": 24, "train_ce": 0.6513328881640184, "train_vein": 0.25334227673317256, "time": 509.48310804367065}
+{"epoch": 25, "train_ce": 0.6512225631036257, "train_vein": 0.2530589950712104, "time": 529.2158331871033}
+{"epoch": 26, "train_ce": 0.6510232043893713, "train_vein": 0.252919570395821, "time": 548.9468336105347}
+{"epoch": 27, "train_ce": 0.6511425689647072, "train_vein": 0.2524020142461124, "time": 568.6255259513855}
+{"epoch": 28, "train_ce": 0.6504407462320829, "train_vein": 0.25254604338031067, "time": 588.3025226593018}
+{"epoch": 29, "train_ce": 0.6508985240208475, "train_vein": 0.25287949529133347, "time": 608.1578936576843}
+{"epoch": 30, "train_ce": 0.6503706354843942, "train_vein": 0.25276218903692144, "time": 628.0321822166443}
+{"epoch": 31, "train_ce": 0.6501843333244324, "train_vein": 0.252716552662222, "time": 647.848067522049}
+{"epoch": 32, "train_ce": 0.6508658842036599, "train_vein": 0.25280142536288813, "time": 667.6010375022888}
+{"epoch": 33, "train_ce": 0.6501624160691312, "train_vein": 0.25228046978774826, "time": 687.4743762016296}
+{"epoch": 34, "train_ce": 0.6505761272028873, "train_vein": 0.25207272956245824, "time": 707.2672007083893}
+{"epoch": 35, "train_ce": 0.6505118749643627, "train_vein": 0.25256339303757014, "time": 727.0093612670898}
+{"epoch": 36, "train_ce": 0.6500558100248638, "train_vein": 0.25264113866969157, "time": 746.9478049278259}
+{"epoch": 37, "train_ce": 0.6495393953825298, "train_vein": 0.2524626925587654, "time": 767.1438157558441}
+{"epoch": 38, "train_ce": 0.6498953543211284, "train_vein": 0.2526750709665449, "time": 787.2907195091248}
+{"epoch": 39, "train_ce": 0.650194028490468, "train_vein": 0.2522864965231795, "time": 807.2785530090332, "cal_acc": 1.0}
+TEST {"acc": 1.0, "bal_acc": 1.0, "macro_f1": 1.0, "nll": 0.09877052903175354, "ece": 0.09301878222047466, "mistake_severity": 0.0, "n": 365}
+/usr/local/lib/python3.13/dist-packages/sklearn/metrics/_classification.py:2524: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+/usr/local/lib/python3.13/dist-packages/sklearn/metrics/_classification.py:2524: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+EVAL crossdomain {"n": 2000, "masked": {"acc30": 0.3615, "bal_acc30": 0.3186002146411861, "acc20": 0.4355, "bal_acc20": 0.393741006331361, "macro_f1_20": 0.37644779048786414, "ece30": 0.10348899120837449}, "raw": {"acc30": 0.3975, "bal_acc30": 0.37130259463620235, "acc20": 0.478, "bal_acc20": 0.44703061843186565, "macro_f1_20": 0.4315656296590329, "ece30": 0.04737258239835501}}

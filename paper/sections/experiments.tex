@@ -25,8 +25,8 @@ depend on augmentation. \emph{Without rotation augmentation}: plain, strip, slab
 by a random procedural texture, blended through the slightly eroded mask), Gaussian blur ($p=0.3$)
 and Gaussian noise ($p=0.3$) on top of the standard augmentation. A \emph{learning-rate check} retrains
 plain and strip pooling (seed 0, 5 folds) at half and twice the ConvNeXt-T backbone learning rate, and a \emph{vein-loss check} retrains the same two without the
-auxiliary vein loss. \ifmix As a published domain-generalisation method we add MixStyle~\citep{zhou2021mixstyle}, which mixes the feature statistics of
-training images, to plain and strip pooling (3 seeds; after the first two backbone stages, with the authors' default settings and no tuning).\fi Three
+auxiliary vein loss. As a published domain-generalisation method we add MixStyle~\citep{zhou2021mixstyle}, which mixes the feature statistics of
+training images, to plain and strip pooling (3 seeds; after the first two backbone stages, with the authors' default settings and no tuning). Three
 \emph{frozen-feature baselines} use the same folds and field photographs without fine-tuning: a DeepHerb-style
 classifier (ImageNet Xception features with an RBF-SVM~\citep{roopashree2021deepherb}), BioCLIP~2 features with a linear classifier, and
 BioCLIP~2 zero-shot, i.e.\ choosing the species whose name (``a photo of \textit{species}'') matches the image best. The

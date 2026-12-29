@@ -37,6 +37,7 @@ Raw field photographs, 20-way accuracy (%), ConvNeXt-T, 5 folds × 5 seeds (25 r
   global fusion is equivalent to plain within ±3 points (TOST).
 - The gains hold **without rotation augmentation** (5 seeds) and **on top of strong background-compositing
   augmentation** (3 seeds; best model 55.2%). There the leaf mask adds +2.4 (13/15, n.s.) and mid-level features +5.7.
+- **MixStyle** (published domain-generalisation method, 3 seeds): plain 39.3% (+5.7), strip pooling 50.3% (+11.1 over plain with MixStyle, 15/15).
 - They do not depend on the auxiliary **vein loss**: without it strip - plain is +12.8 (seed 0, 5/5 folds).
 - They are small on EfficientNet-B0 (3 seeds), inconclusive on ViT-S (one seed), and irrelevant for the BioCLIP 2
   foundation model (81% without any module); a general self-supervised DINOv2 ViT-S reaches only 52%.
@@ -121,6 +122,7 @@ data/audit_leafsnap/ the same for LeafSnap30, plus the field-photo index
 | Learning-rate check | `results/runs/r5_lrsweep` |
 | Without rotation augmentation | `results/runs/main_norot*`, `r2_norot_s*` |
 | Strong augmentation | `results/runs/r2_strongaug_s*`, `r4_mp_strong`, `r8_strong_patch` |
+| MixStyle | `results/runs/r9_mixstyle` |
 | Without the vein loss | `results/runs/r8_noveinloss` |
 | Ablations | `results/runs/main_ablations`, `r2_abl_a`, `r2_abl_b` |
 | Leakage audit | `data/audit/`, `results/runs/main_p1`, `results/runs/smoke2/results/p1/deepherb` |

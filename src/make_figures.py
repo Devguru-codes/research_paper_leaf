@@ -200,9 +200,9 @@ def tab_strongaug(df, out):
     cols = [("corruptions.mean_corrupted_acc", "MedLeaf-C"), ("crossdomain.masked.acc20", "Field (mask)"),
             ("crossdomain.raw.acc20", "Field (raw)")]
     lines = ["\\begin{tabular}{ll" + "c" * len(cols) + "}", "\\toprule",
-             "Augmentation & Model & " + " & ".join(n for _, n in cols) + " \\\\", "\\midrule"]
-    for aug, g in [("standard", std), ("strong", strong)]:
-        for j, m in enumerate(["plain", "patchpool", "maskpool", "strip", "sva"]):
+             "Training & Model & " + " & ".join(n for _, n in cols) + " \\\\", "\\midrule"]
+    for aug, g in [("standard", std), ("strong augmentation", strong), ("MixStyle", d[d.exp == "mixstyle"])]:
+        for j, m in enumerate(m for m in ["plain", "patchpool", "maskpool", "strip", "sva"] if (g.model == m).any()):
             h = g[g.model == m]
             lines.append((aug if j == 0 else "") + f" & {LABEL[m]} & "
                          + " & ".join(fmt((h[h.seed == 0] if c == MEDLEAF else h)[c]) for c, _ in cols) + " \\\\")

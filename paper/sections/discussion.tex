@@ -42,7 +42,7 @@ inside the network. In a sample graded by an AI assistant and checked by a perso
 models with a token head are not resolved, and the ViT results are indicative only. One fixed recipe was used for all models of a backbone.
 \item \emph{Exploratory status.} The DIMPSAR study is exploratory: pilots had been scored on the same field photographs, and the patch-pooling, mask-pooling
 and leaf-token controls were added in response to earlier results. The leaf-token control was extended from three to five seeds after its first result was known.
-\item \emph{Gaps in the design.} Leaf tokens were not run with strong augmentation, and neither they nor patch pooling without rotation. The vein loss was checked with one seed. \ifmix We compared one
-published domain-generalisation method and no test-time adaptation.\else We did not compare with published domain-generalisation or test-time adaptation methods.\fi The vein map is learned
+\item \emph{Gaps in the design.} Leaf tokens were not run with strong augmentation, and neither they nor patch pooling without rotation. The vein loss was checked with one seed. We compared one
+published domain-generalisation method, untuned, and no test-time adaptation. The vein map is learned
 from ridge-filter output and was not validated against traced veins.
 \end{enumerate}
