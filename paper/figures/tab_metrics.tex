@@ -1,0 +1,20 @@
+\begin{tabular}{llrcccccc}
+\toprule
+Backbone & Model & Runs & Accuracy & Balanced acc. & Macro-F1 & Top-3 acc. & Mean confidence & ECE \\
+\midrule
+ConvNeXt-T & Plain & 25 & 33.6 & 31.4 & 29.8 & 56.3 & 32.3 & 5.0 \\
+ & Global fusion & 25 & 33.5 & 31.8 & 30.2 & 56.3 & 33.4 & 5.1 \\
+ & Patch pooling & 25 & 37.1 & 35.2 & 34.1 & 61.4 & 33.1 & 5.2 \\
+ & Mask pooling & 25 & 41.1 & 39.2 & 37.8 & 64.3 & 35.7 & 6.1 \\
+ & Leaf tokens & 25 & 44.6 & 42.1 & 41.2 & 66.9 & 42.2 & 5.1 \\
+ & Strip pooling & 25 & 46.8 & 44.0 & 42.9 & 69.1 & 41.2 & 6.1 \\
+ & Slab-only & 25 & 45.7 & 42.9 & 41.4 & 66.5 & 39.3 & 6.9 \\
+ & SVA & 25 & 47.4 & 44.6 & 42.7 & 69.8 & 34.2 & 13.2 \\
+\midrule
+ConvNeXt-T, strong aug. & Plain & 15 & 42.0 & 38.9 & 38.1 & 66.8 & 41.5 & 7.7 \\
+ & Strip pooling & 15 & 53.4 & 49.9 & 48.7 & 74.4 & 47.3 & 6.6 \\
+\midrule
+BioCLIP 2 & Plain & 5 & 81.4 & 79.5 & 76.1 & 90.2 & 51.9 & 29.5 \\
+ & Strip pooling & 5 & 81.5 & 78.9 & 75.2 & 91.0 & 52.5 & 29.0 \\
+\bottomrule
+\end{tabular}

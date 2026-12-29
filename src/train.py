@@ -37,6 +37,7 @@ DEFAULTS = dict(
     d=192, K=32, T=16, R=2.0, kappa=4.0, nbins=256, heads=4, depth=2, weights="learned", attn="slab",
     use_blade=True, use_vein=True, save_model=False, tag="", evals=["rotation"],
     max_per_class=0, classes=0, grad_accum=1, gpu_aug=True, token=None, rot_aug=True, strong_aug=False,
+    mixstyle=False,  # domain-generalisation baseline, ConvNeXt only
 )
 
 
@@ -56,10 +57,15 @@ def build_model(cfg: dict):
     if cfg["variant"] == "dualbranch":
         from src.models.baselines import DualBranch
         return DualBranch(len(CLASSES), cfg["pretrained"])
-    return ESFormer(len(CLASSES), cfg["backbone"], cfg["variant"], cfg["pretrained"], cfg["img_size"],
+    model = ESFormer(len(CLASSES), cfg["backbone"], cfg["variant"], cfg["pretrained"], cfg["img_size"],
                     cfg["grid"], cfg["d"], cfg["K"], cfg["T"], cfg["R"], cfg["kappa"], cfg["nbins"],
                     cfg["heads"], cfg["depth"], cfg["weights"], cfg["attn"], cfg["use_blade"], cfg["use_vein"],
                     token=cfg["token"])
+    if cfg["mixstyle"]:
+        if not cfg["backbone"].startswith("convnext"):
+            raise ValueError("mixstyle is implemented for ConvNeXt only")
+        model.backbone.mixstyle = True
+    return model
 
 
 def vein_loss(vein_logit: torch.Tensor, vein_target: torch.Tensor, mask: torch.Tensor, grid: int):
@@ -111,11 +117,12 @@ def train_one(cfg: dict) -> dict:
     if cfg["strong_aug"] and not gpu_aug:
         raise ValueError("strong_aug is implemented in the GPU augmentation path only")
 
+    cpu_aug = not gpu_aug  # with GPU augmentation the items come from RAM: worker processes only add copies
     dl = lambda idx, train: DataLoader(  # noqa: E731
         LeafDataset(df, idx, cfg["img_size"], train, skeleton=cfg["variant"] == "dualbranch",
                     raw_uint8=train and gpu_aug), batch_size=cfg["batch_size"], shuffle=train,
-        drop_last=train and len(idx) > cfg["batch_size"], num_workers=cfg["workers"] if train else 0, pin_memory=True,
-        persistent_workers=train and cfg["workers"] > 0)
+        drop_last=train and len(idx) > cfg["batch_size"], num_workers=cfg["workers"] if cpu_aug and train else 0, pin_memory=True,
+        persistent_workers=cpu_aug and train and cfg["workers"] > 0)
     tr_loader, cal_loader, te_loader = dl(split["train"], True), dl(split["cal"], False), dl(split["test"], False)
 
     model = build_model(cfg).to(device)
@@ -160,7 +167,7 @@ def train_one(cfg: dict) -> dict:
             tv += lv.item() * len(y)
             n += len(y)
         rec = dict(epoch=ep, train_ce=tl / n, train_vein=tv / n, time=time.time() - t0)
-        if ep == cfg["epochs"] - 1 or ep % 5 == 4:
+        if ep == cfg["epochs"] - 1:  # monitoring only, nothing is selected on it
             lg, yy, _ = predict(model, cal_loader, device, use_amp)
             rec["cal_acc"] = float((lg.argmax(1) == yy).mean())
         log.append(rec)

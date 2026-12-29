@@ -1,58 +1,49 @@
 \section{Introduction}
 \label{sec:intro}
 
-Medicinal plants are identified in the field mostly from their leaves, and errors are not equally
+Medicinal plants are often identified from their leaves, and errors are not equally
 costly: confusing two culinary herbs is harmless, but confusing a remedy with a toxic look-alike, such
-as \textit{Nerium oleander} with other Apocynaceae, can be dangerous~\citep{farkhondeh2020oleander}; our field test set contains no such pair, so we
-cannot evaluate this risk directly (\cref{sec:discussion}).
-Deep networks report 97.5--99.7\% accuracy on Indian medicinal leaf
-benchmarks~\citep{roopashree2021deepherb,ffncacnn2025}. Those numbers, however, are obtained on
-single leaves photographed on white backgrounds, typically with random image-level splits. They say
-little about how the models behave when the same species is photographed in the field, against soil,
-tiles or cloth, with a phone camera, which is where such a classifier would be used.
+as \textit{Nerium oleander}, whose ingestion can be fatal~\citep{farkhondeh2020oleander}, can be dangerous.
+Deep networks report 98.9--99.1\% accuracy on the benchmark we study~\citep{ffncacnn2025,hajam2023ensemble}
+and 97.5\% on a related 40-species collection~\citep{roopashree2021deepherb}. Those numbers, however, are obtained
+on single leaves photographed on white backgrounds, typically with random image-level splits. They say little
+about photographs of the same species taken with a phone against soil, tiles or cloth, which is closer to
+how such a classifier would be used (\cref{fig:examples}).
 
-Botanists describe a leaf by its geometry: how wide the blade is along its length, where it tapers,
-how ragged its margin is, how its veins branch. These characters are measured \emph{at particular
-places} on the leaf. Standard CNN and ViT classifiers average their features over the whole image and
-have no built-in notion of where the leaf is, let alone of localised geometry. A natural hypothesis is
-therefore that architectures which measure leaf geometry locally, and look at the image where they
-measure, should transfer better from studio to field. Recent work fuses topological and morphological
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_examples.pdf}
+\caption{Training and test images. Top: studio photographs (Medicinal Leaf Dataset; last column: LeafSnap30 laboratory photograph).
+Middle: phone photographs, cropped around the leaf that our masker finds; parts of the crop outside the photograph are white. Bottom: the
+same crops with the background whitened. Column 4: a species whose phone photographs show different leaves from the studio ones. Column 5: one of the
+7.5\% of masks that miss a large part of the leaf. Images: CC BY 4.0~\citep{roopashree2020dataset,pushpa2023dimpsar,leafsnap30}.}
+\label{fig:examples}
+\end{figure*}
+
+What would make a classifier transfer better? Standard networks average their features over the whole image and
+have no built-in notion of where the leaf is. Botanists, in contrast, describe a leaf by characters measured \emph{at particular
+places}: how wide the blade is along its length, how ragged its margin is, how its veins branch. A natural hypothesis is
+that models which know where the leaf is, look at its parts separately and measure their geometry should transfer better. Recent work fuses topological and morphological
 summaries with deep features~\citep{phgnet2023,tdavit2026,gu2026multifiltration,blaser2026encoding},
-but usually as global descriptors, and without controls that would tell whether the geometry itself
-is what helps.
+but without controls that would tell whether the geometry itself is what helps.
 
-We test this hypothesis with a ladder of matched models that share backbone, data, vein head and
-training, and differ in one ingredient at a time: (1)~a plain classifier; (2)~an extra branch on
-mid-level patch features; (3)~the same branch pooled over the leaf mask, i.e.\ knowing \emph{where}
-the leaf is; (4)~localised pooling over strips of the image or over slabs of an object-centred
-directional sweep; and (5)~\emph{sweep-valuation attention} (\SVA{}), which we introduce as the most
-structured member of the family: for each slab of the sweep it measures how much area and boundary
-length a learned, appearance-weighted cubical complex of the blade and venation adds there, and lets
-that measurement attend to the image patches of the same slab. A global fusion of the same measurements
-tests whether geometry helps without localisation.
+We test this hypothesis with a ladder of matched models that share backbone, data and training and extend each other step by
+step (\cref{fig:models}): from a plain classifier, to one that knows where the leaf is, to one that looks at parts of the leaf, to one that also
+measures them. A control of identical size separates the effect of looking at parts from that of a deeper network.
 
-The answer is clear and partly negative. On ConvNeXt-T the studio-to-field gain over a plain model is
-large (12--14 points) and splits into three parts: mid-level features (small), knowing where the leaf
-is (which matters only when the background is present), and pooling locally within the leaf. Measured
-geometry, whether fused globally or attached to localised tokens, adds little if anything. The gain is
-small on EfficientNet-B0, absent on ViTs, and irrelevant for a biology foundation model, which
-transfers far better on its own.
+The study gives three answers for the ImageNet network ConvNeXt-T. Knowing where the leaf is helps when the background is
+visible. A small transformer head on the leaf helps further, but much of this gain does not need separate leaf parts. Measured
+geometry adds nothing we can detect. None of these steps matters for BioCLIP~2, a foundation model for biology, which transfers far better on its own.
 
 \paragraph{Contributions.}
 \begin{enumerate}
-\item \textbf{A controlled decomposition of studio-to-field transfer} for medicinal leaves on five
-  backbones, with up to 5 folds $\times$ 5 seeds, planned and post-hoc contrast families with Holm
-  correction, equivalence tests and a bootstrap over runs and field species. Leaf location ($+4.0$) and
-  localised pooling ($+4.6$ to $+6.2$) are the two significant ingredients on raw field photographs of
-  ImageNet ConvNeXt-T, and both add to strong background-compositing augmentation. A
-  pre-registered replication on LeafSnap30 tests the account on a second studio-to-field pair.
-\item \textbf{Sweep-valuation attention}, a differentiable, backbone-agnostic module that turns a
-  directional filtration of appearance-weighted cubical complexes into slab tokens, and a careful
-  negative result: its measured geometry does not detectably improve transfer beyond localised pooling,
-  its slab-restricted attention can be replaced by global attention, and Euler-characteristic tokens
-  make models sensitive to topology but transfer worse.
-\item \textbf{A leakage-audited protocol and probes} for the Medicinal Leaf Dataset: duplicate and
-  re-shot grouping, a corruption suite (MedLeaf-C), a leaf cue-conflict set, a perceptually matched
-  topology-destruction test and a checked mapping of 20 DIMPSAR field species.
+\item \textbf{A controlled study of studio-to-phone transfer} for medicinal leaves on five backbones, with up
+  to 5 folds $\times$ 5 seeds, correction for multiple tests, and checks across seeds, species and photographs. It separates the effects of
+  mid-level features, leaf location, a deeper head, local pooling and measured geometry, compares them with strong augmentation\ifmix{} and a published
+  domain-generalisation method\fi, and includes a pre-registered replication on a second pair of datasets.
+\item \textbf{A leakage-audited protocol and test sets}: groups of duplicated and re-shot studio leaves, a mapping of 20
+  DIMPSAR species to the Medicinal Leaf Dataset, a list of duplicated and contradictorily
+  labelled phone photographs in LeafSnap30, and probes for corruption, shape bias and topology.
+\item \textbf{A negative result on measured geometry}: \emph{sweep-valuation attention} (\SVA{}), a module that attaches local area and
+  boundary-length measurements to image tokens, does not detectably improve transfer over the same tokens without measurements.
 \end{enumerate}
-Code, splits, probes, statistics and the outputs of all training runs are released.

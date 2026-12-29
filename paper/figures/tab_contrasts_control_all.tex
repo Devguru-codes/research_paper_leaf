@@ -1,0 +1,11 @@
+\begin{tabular}{lllcccc}
+\toprule
+Set & Photos & Contrast & $\Delta$ (runs won) & 95\% CI, runs & 95\% CI, runs+species & Holm $p$ \\
+\midrule
+control & raw & leaf tokens $-$ mask pooling & +3.4 (22/25) & [-0.1, +7.0] & [+0.4, +6.5] & 0.23 \\
+ &  & strip $-$ leaf tokens & +2.3 (24/25) & [-0.1, +4.7] & [-0.1, +4.8] & 0.23 \\
+\midrule
+ & masked & leaf tokens $-$ mask pooling & +0.7$^\dagger$ (16/25) & [-1.2, +2.5] & [-2.2, +3.2] & 0.87 \\
+ &  & strip $-$ leaf tokens & +0.9 (17/25) & [-1.4, +3.2] & [-0.9, +3.0] & 0.87 \\
+\bottomrule
+\end{tabular}

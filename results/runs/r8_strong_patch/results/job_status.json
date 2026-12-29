@@ -1,0 +1,347 @@
+{
+ "0": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"strongaug\"",
+    "protocol=\"grouped\"",
+    "epochs=40",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"convnext_tiny\"",
+    "evals=[\"crossdomain\"]",
+    "fold=0",
+    "seed=0",
+    "strong_aug=true",
+    "variant=\"patchpool\"",
+    "tag=\"strongaug\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 28.34,
+  "gpu": 0
+ },
+ "1": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"strongaug\"",
+    "protocol=\"grouped\"",
+    "epochs=40",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"convnext_tiny\"",
+    "evals=[\"crossdomain\"]",
+    "fold=1",
+    "seed=0",
+    "strong_aug=true",
+    "variant=\"patchpool\"",
+    "tag=\"strongaug\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 28.34,
+  "gpu": 1
+ },
+ "2": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"strongaug\"",
+    "protocol=\"grouped\"",
+    "epochs=40",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"convnext_tiny\"",
+    "evals=[\"crossdomain\"]",
+    "fold=2",
+    "seed=0",
+    "strong_aug=true",
+    "variant=\"patchpool\"",
+    "tag=\"strongaug\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 15.74,
+  "gpu": 0
+ },
+ "3": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"strongaug\"",
+    "protocol=\"grouped\"",
+    "epochs=40",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"convnext_tiny\"",
+    "evals=[\"crossdomain\"]",
+    "fold=3",
+    "seed=0",
+    "strong_aug=true",
+    "variant=\"patchpool\"",
+    "tag=\"strongaug\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 16.55,
+  "gpu": 1
+ },
+ "4": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"strongaug\"",
+    "protocol=\"grouped\"",
+    "epochs=40",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"convnext_tiny\"",
+    "evals=[\"crossdomain\"]",
+    "fold=4",
+    "seed=0",
+    "strong_aug=true",
+    "variant=\"patchpool\"",
+    "tag=\"strongaug\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 15.77,
+  "gpu": 0
+ },
+ "5": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"strongaug\"",
+    "protocol=\"grouped\"",
+    "epochs=40",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"convnext_tiny\"",
+    "evals=[\"crossdomain\"]",
+    "fold=0",
+    "seed=1",
+    "strong_aug=true",
+    "variant=\"patchpool\"",
+    "tag=\"strongaug\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 16.17,
+  "gpu": 1
+ },
+ "6": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"strongaug\"",
+    "protocol=\"grouped\"",
+    "epochs=40",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"convnext_tiny\"",
+    "evals=[\"crossdomain\"]",
+    "fold=1",
+    "seed=1",
+    "strong_aug=true",
+    "variant=\"patchpool\"",
+    "tag=\"strongaug\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 15.74,
+  "gpu": 0
+ },
+ "7": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"strongaug\"",
+    "protocol=\"grouped\"",
+    "epochs=40",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"convnext_tiny\"",
+    "evals=[\"crossdomain\"]",
+    "fold=2",
+    "seed=1",
+    "strong_aug=true",
+    "variant=\"patchpool\"",
+    "tag=\"strongaug\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 16.55,
+  "gpu": 1
+ },
+ "8": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"strongaug\"",
+    "protocol=\"grouped\"",
+    "epochs=40",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"convnext_tiny\"",
+    "evals=[\"crossdomain\"]",
+    "fold=3",
+    "seed=1",
+    "strong_aug=true",
+    "variant=\"patchpool\"",
+    "tag=\"strongaug\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 15.83,
+  "gpu": 0
+ },
+ "9": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"strongaug\"",
+    "protocol=\"grouped\"",
+    "epochs=40",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"convnext_tiny\"",
+    "evals=[\"crossdomain\"]",
+    "fold=4",
+    "seed=1",
+    "strong_aug=true",
+    "variant=\"patchpool\"",
+    "tag=\"strongaug\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 16.59,
+  "gpu": 1
+ },
+ "10": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"strongaug\"",
+    "protocol=\"grouped\"",
+    "epochs=40",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"convnext_tiny\"",
+    "evals=[\"crossdomain\"]",
+    "fold=0",
+    "seed=2",
+    "strong_aug=true",
+    "variant=\"patchpool\"",
+    "tag=\"strongaug\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 15.31,
+  "gpu": 0
+ },
+ "11": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"strongaug\"",
+    "protocol=\"grouped\"",
+    "epochs=40",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"convnext_tiny\"",
+    "evals=[\"crossdomain\"]",
+    "fold=1",
+    "seed=2",
+    "strong_aug=true",
+    "variant=\"patchpool\"",
+    "tag=\"strongaug\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 16.55,
+  "gpu": 1
+ },
+ "12": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"strongaug\"",
+    "protocol=\"grouped\"",
+    "epochs=40",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"convnext_tiny\"",
+    "evals=[\"crossdomain\"]",
+    "fold=2",
+    "seed=2",
+    "strong_aug=true",
+    "variant=\"patchpool\"",
+    "tag=\"strongaug\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 15.66,
+  "gpu": 0
+ },
+ "13": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"strongaug\"",
+    "protocol=\"grouped\"",
+    "epochs=40",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"convnext_tiny\"",
+    "evals=[\"crossdomain\"]",
+    "fold=3",
+    "seed=2",
+    "strong_aug=true",
+    "variant=\"patchpool\"",
+    "tag=\"strongaug\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 16.49,
+  "gpu": 1
+ },
+ "14": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"strongaug\"",
+    "protocol=\"grouped\"",
+    "epochs=40",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"convnext_tiny\"",
+    "evals=[\"crossdomain\"]",
+    "fold=4",
+    "seed=2",
+    "strong_aug=true",
+    "variant=\"patchpool\"",
+    "tag=\"strongaug\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 15.11,
+  "gpu": 0
+ }
+}

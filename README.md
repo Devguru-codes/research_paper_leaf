@@ -1,4 +1,4 @@
-# What Makes Medicinal Leaf Classifiers Transfer from Studio to Field?
+# What Makes Medicinal Leaf Classifiers Transfer from Studio to Smartphone Photographs?
 
 This repository contains **all code, configurations, unit tests, run outputs and the LaTeX paper** for
 a controlled study of studio-to-field transfer on the 30-species Medicinal Leaf Dataset, tested on
@@ -14,34 +14,44 @@ scripts here from the run outputs stored in [`results/runs/`](results/runs).
 
 Raw field photographs, 20-way accuracy (%), ConvNeXt-T, 5 folds × 5 seeds (25 runs per model):
 
-| Model (one ingredient added per row) | Raw field |
+| Model | Raw field |
 |---|---|
 | Plain backbone (features averaged over the whole photo) | 33.6 |
 | + mid-level feature branch, no mask (patch pooling) | 37.1 |
 | + mask pooling (knows where the leaf is) | 41.1 |
-| + localised pooling: slab-only attention | 45.7 |
-| + localised pooling: strip pooling | 46.8 |
+| + token head, every token = whole-leaf average (leaf tokens, control) | 44.6 |
+| + token head on slabs: slab-only attention | 45.7 |
+| + token head on rows and columns: strip pooling | 46.8 |
 | + measured geometry: SVA | 47.4 |
-| Global fusion of SVA's measurements (no localisation) | 33.5 |
+| Global fusion of SVA's measurements (no image tokens) | 33.5 |
 
 - Clean in-domain accuracy is saturated (99.9–100%) for every model on the leakage-audited protocol.
 - The gain has three parts: **mid-level features** +3.5 (n.s.), **leaf location** +4.0 (25/25 runs, Holm p = 0.001;
-  vanishes once the background is whitened) and **localised pooling** +4.6 to +6.2 (strip: 25/25, Holm p = 0.002).
+  much smaller, +1.3, once the background is whitened) and a **token head** +4.6 to +6.2 (strip: 25/25, Holm p = 0.002).
+- **Local pooling is likely but unproven:** a control of the same size whose tokens all hold the whole-leaf average is
+  +3.4 over mask pooling (22/25) and strip pooling +2.3 over the control (24/25), both Holm p = 0.23. On LeafSnap30 the
+  deeper head alone adds nothing (+0.5) and local pooling +2.8 (22/25, Holm p = 0.15).
+- **Frozen baselines on the same photographs:** DeepHerb-style Xception + SVM 13.0%; BioCLIP 2 zero-shot 79.0%.
+- The DIMPSAR study is exploratory (pilots had been scored on it); only LeafSnap30 was pre-registered.
 - **Measured geometry adds little if anything:** SVA vs strip pooling +0.5 (12/25), SVA vs slab-only +1.7 (16/25);
   global fusion is equivalent to plain within ±3 points (TOST).
 - The gains hold **without rotation augmentation** (5 seeds) and **on top of strong background-compositing
-  augmentation** (3 seeds; best model 55.2%).
-- They are small on EfficientNet-B0 (3 seeds), absent on ViT-S, and irrelevant for the BioCLIP 2
+  augmentation** (3 seeds; best model 55.2%). There the leaf mask adds +2.4 (13/15, n.s.) and mid-level features +5.7.
+- They do not depend on the auxiliary **vein loss**: without it strip - plain is +12.8 (seed 0, 5/5 folds).
+- They are small on EfficientNet-B0 (3 seeds), inconclusive on ViT-S (one seed), and irrelevant for the BioCLIP 2
   foundation model (81% without any module); a general self-supervised DINOv2 ViT-S reaches only 52%.
 - **Not a tuning artefact:** at half and twice the backbone learning rate, strip pooling still beats plain by
   +13.5 and +8.4 points (5/5 folds each); plain's best rate reaches 35.3%.
 - **Pre-registered replication on LeafSnap30** ([predictions](paper/preregistration_leafsnap.md), committed
   before any run; field leaves on plain paper, 30-way, 10 runs per model): plain 45.9%, strip 50.1%, SVA 49.5%.
-  Two of four predictions are confirmed: no leaf-location effect (+0.1) and SVA equivalent to strip
-  (−0.6, TOST). The smaller total gain holds for strip (+4.1, Holm p = 0.006) but not SVA (+3.6, n.s.);
-  localisation (+2.5) is not significant. Extended afterwards to five seeds (25 runs, not pre-registered):
-  strip +5.7 and SVA +4.0 (both Holm p ≤ 0.01), localisation +3.3 (23/25, Holm p = 0.21), SVA − strip −1.7.
-  Checks: 40 epochs leave strip − plain unchanged (+4.9); BioCLIP 2 reaches 67.9% and gains nothing from strip.
+  By the registered criteria: strip beats plain (+4.1, Holm p = 0.006) but SVA does not significantly (+3.6); the
+  leaf-location effect is smaller than on DIMPSAR (+0.1), confirmed; strip - mask pooling is positive (+2.5) as predicted
+  but not significant; SVA lies within +-3 points of strip (-0.6), confirmed. Extended afterwards to five seeds (25 runs, not pre-registered):
+  strip +5.7 and SVA +4.0 (both Holm p <= 0.01), strip - mask pooling +3.3 (23/25, Holm p = 0.21), SVA - strip -1.7.
+  **Correction:** the LeafSnap30 field set contains 360 repeated files and 66 photographs filed under two species.
+  On the 1,647 clean photographs strip − plain is +5.8 (2 seeds) and +6.8 (5 seeds); strip − mask pooling is
+  significant with 5 seeds (+3.8, Holm p = 0.025); SVA ≈ strip is no longer shown within ±3 points.
+  Checks: 40 epochs leave strip − plain unchanged (+4.9); BioCLIP 2 reaches 67.9% (77.7% clean) and gains little from strip.
 
 ## Repository layout
 
@@ -55,11 +65,13 @@ src/                 all model, data and analysis code
   evaluate.py        rotation, corruption, cue-conflict, topology-destruction and field-photo probes
   make_tables.py     collect all runs into tables
   stats.py           corrected resampled t-test, Holm, Wilcoxon / McNemar
-  study_contrasts.py the pre-specified contrasts of the paper (+ two-way bootstrap)
+  study_contrasts.py the contrasts of the paper (+ two-way bootstrap)
+  robustness.py      duplicated field photographs; species-, seed- and leave-one-species-out checks
+  baseline_frozen.py frozen-feature baselines (DeepHerb-style, BioCLIP 2)
   stats_all.py       all SVA-vs-control comparisons -> results/summary/stats_all.json
   make_figures.py    paper figures and LaTeX tables from the run outputs
   topo_matched.py    LPIPS-matched topology-destruction analysis
-  field_analysis.py, vein_check.py, cost.py, make_paper_assets.py   appendix tables and figures
+  field_analysis.py, field_failures.py, vein_check.py, cost.py, make_paper_assets.py   appendix tables and figures
 tests/               unit tests: Euler characteristic, telescoping, partition of unity, sharp limit,
                      closed forms, rotation equivariance, split leakage, mask pooling, augmentation
 configs/             job specifications for every experiment (make_*_jobs.py generate them)
@@ -86,11 +98,13 @@ data/audit_leafsnap/ the same for LeafSnap30, plus the field-photo index
    (model names: plain = `variant=plain`; mask pooling = `variant=maskpool`; strip = `variant=strip`;
    slab-only = `variant=esa token=none`; SVA = `variant=slabstat token=ap`; global = `variant=global token=ap`).
 6. **All experiments** were run on Kaggle (2×T4) with `configs/make_main_jobs.py`,
-   `configs/make_round2_jobs.py` … `configs/make_round5_jobs.py` and `kaggle/launch.py` / `kaggle/kqueue.py`.
+   `configs/make_round2_jobs.py` … `configs/make_round9_jobs.py` and `kaggle/launch.py` / `kaggle/kqueue.py`.
 7. **Tables, statistics and figures** from the stored outputs:
    ```
    python -m src.study_contrasts results/runs
-   python -m src.study_contrasts results/runs leafsnap
+   python -m src.study_contrasts results/runs leafsnap   # also leafsnap_all, leafsnap_clean, leafsnap_all_clean, control, control_all, leafsnap_control, leafsnap_control_clean
+   python -m src.robustness report results/runs
+   python -m src.topo_matched results/runs
    python -m src.stats_all results/runs
    python -m src.make_figures results/runs --out paper/figures
    ```
@@ -102,9 +116,12 @@ data/audit_leafsnap/ the same for LeafSnap30, plus the field-photo index
 | Table 1 (main results) | `results/runs/main_*`, `r2_cnx_s3`, `r2_cnx_s4`, `r2_effb0_s*`, `r3_maskpool_cnx` → `src/make_figures.py` |
 | Contrasts (Table 2) | `results/summary/study_contrasts.csv` (`src/study_contrasts.py`) |
 | LeafSnap30 replication | `paper/preregistration_leafsnap.md`, `results/runs/r5_leafsnap_s*`, `results/runs/r6_leafsnap_*`, `results/summary/study_contrasts_leafsnap{,_all}.csv`; data: `python -m src.data.leafsnap extract`, then the audit with `MEDLEAF_MASK=bgcolour`, then `python -m src.data.leafsnap field` |
+| Leaf-token control, frozen baselines | `results/runs/r7_leaftoken`, `r8_leaftoken34`, `r8_leafsnap_lt`, `results/summary/study_contrasts_{control,control_all,leafsnap_control,leafsnap_control_clean}.csv` |
+| Robustness (Table 4), LeafSnap30 correction | `results/summary/robustness.json`, `results/leafsnap_field_duplicates.csv`, `results/summary/study_contrasts_leafsnap{,_all}_clean.csv` |
 | Learning-rate check | `results/runs/r5_lrsweep` |
 | Without rotation augmentation | `results/runs/main_norot*`, `r2_norot_s*` |
-| Strong augmentation | `results/runs/r2_strongaug_s*` |
+| Strong augmentation | `results/runs/r2_strongaug_s*`, `r4_mp_strong`, `r8_strong_patch` |
+| Without the vein loss | `results/runs/r8_noveinloss` |
 | Ablations | `results/runs/main_ablations`, `r2_abl_a`, `r2_abl_b` |
 | Leakage audit | `data/audit/`, `results/runs/main_p1`, `results/runs/smoke2/results/p1/deepherb` |
 | Topology probe, cost, per-species field accuracy | `results/summary/topo_matched.csv`, `cost_*.csv`, `field_per_species.csv` |

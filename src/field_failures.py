@@ -9,8 +9,10 @@ and prints the rank correlation between the strip-pooling gain and the leaf's sh
 from __future__ import annotations
 
 import glob
+import json
 from pathlib import Path
 
+import cv2
 import pandas as pd
 from scipy.stats import spearmanr
 
@@ -30,9 +32,15 @@ def main(out: Path = Path("paper/figures/tab_field_failures.tex")):
     acc = f.groupby(["species", "model"]).acc.mean().unstack() * 100
     idx = pd.read_csv(find("dimpsar_index.csv"))
     idx["species"] = [CLASSES[label] for label in idx.label]
+    crop = Path("results/field_crop_share.json")  # leaf share of the saved crop, not of the whole photograph
+    if not crop.exists():
+        masks = Path(find("dimpsar_index.csv")).parent / "mask"
+        crop.write_text(json.dumps({s: float((cv2.imread(str(masks / f"{s}.png"), 0) > 127).mean())
+                                    for s in idx[idx.usable].stem}))
+    idx["crop_share"] = idx.stem.map(json.loads(crop.read_text()))
     t = pd.DataFrame({"photos": idx.groupby("species").size(),
                       "excluded": idx.groupby("species").usable.apply(lambda s: int((~s).sum())),
-                      "leaf": idx[idx.usable].groupby("species").mask_frac.median() * 100,
+                      "leaf": idx[idx.usable].groupby("species").crop_share.median() * 100,
                       "plain": acc.plain, "strip": acc.strip, "sva": acc.sva}).sort_values("plain")
     rho = spearmanr(t.strip - t.plain, t.leaf)
     print(t.round(1).to_string())

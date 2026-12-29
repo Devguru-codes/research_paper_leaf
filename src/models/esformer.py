@@ -4,6 +4,7 @@ variant:
   plain     backbone global token -> classifier
   global    + GlobalTopoFusion (Delta chi grid, globally fused)
   strip     + strip pooling over image rows/columns (control)
+  leaftoken strip pooling with every token averaged over the whole leaf (control: transformer, no localisation)
   maskpool  + mask-weighted mean of patch tokens over the leaf (control: leaf location only)
   patchpool + the same branch averaged over the whole image (control: mid-level features, no mask)
   slabstat  + slab attention with non-topological slab statistics (control)
@@ -47,8 +48,8 @@ class ESFormer(nn.Module):
             self.fusion = None
         elif variant == "global":
             self.fusion = GlobalTopoFusion(dims["mid"], d, K, T, R, kappa, nbins, weights, token or "euler")
-        elif variant == "strip":
-            self.fusion = StripPoolFusion(dims["patch"], d, heads, depth)
+        elif variant in ("strip", "leaftoken"):
+            self.fusion = StripPoolFusion(dims["patch"], d, heads, depth, localise=variant == "strip")
         elif variant in ("maskpool", "patchpool"):  # patchpool: same branch, pooled over the whole image
             self.fusion = MaskPoolFusion(dims["patch"], d)
         elif variant in ("esa", "slabstat"):

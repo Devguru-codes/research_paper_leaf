@@ -244,10 +244,14 @@ class StripPoolFusion(nn.Module):
     """Strip-pooling / axial baseline (cf. Hou et al., CVPR 2020): mask-weighted means of patch
     tokens over every row and every column of the patch grid (image-axis-aligned strips, no
     object-centred frame, no structural content), + learned strip position embeddings, the same
-    2-layer transformer depth as ESA, mean-pooled."""
+    2-layer transformer depth as ESA, mean-pooled.
+    localise=False is the capacity control: every token holds the mean over the whole leaf instead of its strip;
+    token count, parameters and transformer are identical, so the difference is localisation alone."""
 
-    def __init__(self, patch_dim: int, d: int = 192, heads: int = 4, depth: int = 2, max_len: int = 64):
+    def __init__(self, patch_dim: int, d: int = 192, heads: int = 4, depth: int = 2, max_len: int = 64,
+                 localise: bool = True):
         super().__init__()
+        self.localise = localise
         self.inp = nn.Sequential(nn.LayerNorm(patch_dim), nn.Linear(patch_dim, d))
         self.pos = nn.Parameter(torch.zeros(2, max_len, d))
         nn.init.trunc_normal_(self.pos, std=0.02)
@@ -264,6 +268,9 @@ class StripPoolFusion(nn.Module):
         m = patch_mask.view(B, h, w, 1).to(z.dtype)
         rows = (z * m).sum(2) / m.sum(2).clamp_min(1e-3)  # (B,h,d)
         cols = (z * m).sum(1) / m.sum(1).clamp_min(1e-3)  # (B,w,d)
+        if not self.localise:
+            leaf = (z * m).sum((1, 2)) / m.sum((1, 2)).clamp_min(1e-3)  # (B,d)
+            rows, cols = leaf[:, None].expand(-1, h, -1), leaf[:, None].expand(-1, w, -1)
         x = torch.cat([rows + self.pos[0, :h], cols + self.pos[1, :w]], 1)
         out = self.out_norm(self.enc(x).mean(1))
         return (out, {}) if return_attn else out

@@ -32,8 +32,22 @@ class Renorm(nn.Module):
         return x * self.a.to(x.dtype) + self.b.to(x.dtype)
 
 
+def mix_style(x: torch.Tensor, p: float = 0.5, alpha: float = 0.1) -> torch.Tensor:
+    """MixStyle (Zhou et al., ICLR 2021), random-shuffle version: with probability p, mix each image's
+    channel-wise feature mean and std with those of another image of the batch. Training only."""
+    if torch.rand(()) > p:
+        return x
+    x = x.float()  # statistics in full precision under autocast
+    mu = x.mean((2, 3), keepdim=True).detach()
+    sd = (x.var((2, 3), keepdim=True) + 1e-6).sqrt().detach()
+    lam = torch.distributions.Beta(alpha, alpha).sample((x.shape[0], 1, 1, 1)).to(x)
+    perm = torch.randperm(x.shape[0], device=x.device)
+    return (x - mu) / sd * (lam * sd + (1 - lam) * sd[perm]) + lam * mu + (1 - lam) * mu[perm]
+
+
 class ConvNeXtTV(nn.Module):
-    """torchvision ConvNeXt-T/S (ImageNet-1k weights)."""
+    """torchvision ConvNeXt-T/S (ImageNet-1k weights). mixstyle: MixStyle after the first two stages."""
+    mixstyle = False
 
     def __init__(self, name: str = "convnext_tiny", pretrained: bool = True):
         super().__init__()
@@ -50,8 +64,9 @@ class ConvNeXtTV(nn.Module):
         self.dims = dict(early=c[0], mid=c[1], patch=c[2], glob=c[3])
 
     def forward(self, x):
-        e = self.stem_s1(x)
-        m = self.s2(e)
+        mix = mix_style if self.mixstyle and self.training else lambda z: z
+        e = mix(self.stem_s1(x))
+        m = mix(self.s2(e))
         p = self.s3(m)
         g = self.norm(self.s4(p)).mean((2, 3))
         B, C, h, w = p.shape

@@ -1,0 +1,20 @@
+src.train --set exp="leafsnap" protocol="grouped" epochs=15 batch_size=32 workers=3 backbone="convnext_tiny" evals=["crossdomain"] fold=2 seed=1 variant="leaftoken"
+/kaggle/working/proj/src/models/esa.py:260: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.enc = nn.TransformerEncoder(layer, depth)
+{"epoch": 0, "train_ce": 2.5931830833543024, "train_vein": 0.3557931212884075, "time": 84.5674033164978}
+{"epoch": 1, "train_ce": 1.0093138167318307, "train_vein": 0.27757417494958303, "time": 139.85632491111755}
+{"epoch": 2, "train_ce": 0.8404169397534065, "train_vein": 0.2680696265877418, "time": 194.67477321624756}
+{"epoch": 3, "train_ce": 0.7649978686053798, "train_vein": 0.2652939479306059, "time": 249.553484916687}
+{"epoch": 4, "train_ce": 0.7258564953534108, "train_vein": 0.26327918624540547, "time": 304.22244906425476}
+{"epoch": 5, "train_ce": 0.703778807284697, "train_vein": 0.2596330794523347, "time": 359.1889901161194}
+{"epoch": 6, "train_ce": 0.6903706732785927, "train_vein": 0.25823037143585814, "time": 414.2739758491516}
+{"epoch": 7, "train_ce": 0.6729017563585965, "train_vein": 0.25696382390440636, "time": 469.1190915107727}
+{"epoch": 8, "train_ce": 0.6649731774375124, "train_vein": 0.2562760721962407, "time": 523.934736251831}
+{"epoch": 9, "train_ce": 0.6577758727208624, "train_vein": 0.25586323243267134, "time": 578.4844136238098}
+{"epoch": 10, "train_ce": 0.6570171550759729, "train_vein": 0.255135769692232, "time": 633.3831748962402}
+{"epoch": 11, "train_ce": 0.6565939452288285, "train_vein": 0.2548689154802628, "time": 688.0037000179291}
+{"epoch": 12, "train_ce": 0.655192661397862, "train_vein": 0.25453741736007185, "time": 742.3530933856964}
+{"epoch": 13, "train_ce": 0.6536278021785448, "train_vein": 0.2543800138639954, "time": 797.3213226795197}
+{"epoch": 14, "train_ce": 0.6535644283834493, "train_vein": 0.25408931048411243, "time": 852.2736463546753, "cal_acc": 0.9956395348837209}
+TEST {"acc": 0.9970472440944882, "bal_acc": 0.9971064814814814, "macro_f1": 0.9967775463698368, "nll": 0.10572008788585663, "ece": 0.09305992737177789, "mistake_severity": 3.6666666666666665, "n": 1016}
+EVAL crossdomain {"n": 2072, "masked": {"acc30": 0.44642857142857145, "bal_acc30": 0.47260251660608826, "acc20": 0.44642857142857145, "bal_acc20": 0.47260251660608826, "macro_f1_20": 0.40931694471420244, "ece30": 0.12067053456607359}, "raw": {"acc30": 0.5173745173745173, "bal_acc30": 0.5601170163657205, "acc20": 0.5173745173745173, "bal_acc20": 0.5601170163657205, "macro_f1_20": 0.49347654234364263, "ece30": 0.082

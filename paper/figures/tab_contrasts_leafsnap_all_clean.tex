@@ -1,0 +1,17 @@
+\begin{tabular}{lllcccc}
+\toprule
+Set & Photos & Contrast & $\Delta$ (runs won) & 95\% CI, runs & 95\% CI, runs+species & Holm $p$ \\
+\midrule
+5 seeds & raw & strip $-$ plain & +6.8 (25/25) & [+4.7, +9.0] & [+3.1, +11.4] & $<$0.001 \\
+ &  & SVA $-$ plain & +5.2 (25/25) & [+3.2, +7.1] & [+1.6, +9.8] & $<$0.001 \\
+ &  & mask pooling $-$ patch pooling & +0.6 (16/25) & [-0.8, +2.1] & [-1.0, +2.2] & 1.00 \\
+ &  & strip $-$ mask pooling & +3.8 (24/25) & [+1.4, +6.3] & [+1.8, +6.3] & 0.025 \\
+ &  & SVA $-$ strip & -1.6 (6/25) & [-4.0, +0.7] & [-3.6, +0.2] & 0.66 \\
+\midrule
+ & masked & strip $-$ plain & +4.4 (23/25) & [+1.2, +7.6] & [+1.2, +8.2] & 0.057 \\
+ &  & SVA $-$ plain & +4.1 (24/25) & [+1.2, +6.9] & [+1.7, +7.0] & 0.051 \\
+ &  & mask pooling $-$ patch pooling & +1.5 (24/25) & [+0.3, +2.7] & [-0.2, +3.5] & 0.095 \\
+ &  & strip $-$ mask pooling & +0.5 (16/25) & [-2.0, +3.1] & [-1.3, +2.4] & 1.00 \\
+ &  & SVA $-$ strip & -0.3$^\dagger$ (14/25) & [-3.1, +2.5] & [-2.8, +2.1] & 1.00 \\
+\bottomrule
+\end{tabular}

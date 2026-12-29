@@ -50,7 +50,8 @@ def matched_logratio(d: pd.DataFrame, bins: int = 10, boot: int = 1000, seed: in
 def write_table(res: pd.DataFrame, path: Path):
     names = {"convnext_tiny": "ConvNeXt-T", "vit_small": "ViT-S/16", "bioclip2": "BioCLIP 2"}
     lab = {"plain": "Plain", "global": "Global fusion", "strip": "Strip pooling", "slabonly": "Slab-only",
-           "sva": "SVA", "eu": "Euler token (ablation)"}
+           "sva": "SVA", "eu": "Euler token (ablation)",
+           "had": "Area, perimeter and Euler token (ablation)"}
     lines = ["\\begin{tabular}{llc}", "\\toprule", "Backbone & Model & log-ratio [95\\% CI] \\\\", "\\midrule"]
     for bb in names:
         g = res[res.backbone == bb].set_index("model")
@@ -87,6 +88,8 @@ def main(root: Path):
     res.to_csv("results/topo_matched.csv", index=False)
     print(res.round(3).to_string())
     write_table(res, Path("paper/figures/tab_topo.tex"))
+    b = d[(d.kind == "blade") & (d.model == "plain")]
+    print("median LPIPS, plain models:", b.groupby("edit").lpips.median().round(3).to_dict())
     v = d[d.kind == "vein"]
     a, b = v[v.chi_changing].lpips, v[~v.chi_changing].lpips
     print(f"vein edits: LPIPS sever median {a.median():.4f} vs control {b.median():.4f}; "

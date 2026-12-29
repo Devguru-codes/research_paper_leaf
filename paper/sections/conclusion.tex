@@ -1,22 +1,26 @@
 \section{Conclusion}
 \label{sec:conclusion}
-Medicinal-leaf classifiers that are perfect on studio photographs transfer poorly to field
-photographs. In a controlled study with matched models, multiple seeds and corrected tests, we find
-that for an ImageNet CNN the architectural part of the remedy is simple: pool over the leaf, which
-lets the model discount the field background, and pool locally within it. Each step is worth about
-4--6 points on raw field photographs, and both add to background-compositing augmentation.
-A pre-registered replication on LeafSnap30, where field leaves lie on plain paper, finds a smaller
-gain and no leaf-location effect, as predicted, and again no benefit of measured geometry. Measured
-leaf geometry, introduced here as sweep-valuation attention with appearance-weighted area, boundary
-and Euler measurements along an object-centred sweep, adds little if anything beyond localised
-pooling, and a biology foundation model makes all such modules unnecessary. We release the
-leakage-audited protocol, the field mapping, the corruption, cue-conflict and topology probes, and
-all code and run outputs.
+Classifiers that are nearly perfect on studio photographs of medicinal leaves can fail on phone photographs of the same species, so studio accuracy should not be used to judge them. For an ImageNet
+ConvNeXt-T, a simple recipe recovers part of the loss: background-compositing augmentation, mid-level features averaged over the leaf, and a small transformer head on strips of the leaf.
+A size-matched control shows that much of the last gain does not come from looking at the strips separately, and explicit measurements of leaf geometry
+add nothing we could detect. A replication on LeafSnap30 confirmed the gain of strip pooling over the plain model, with smaller size, but not a significant gain over mask pooling as first registered.
+A foundation model for biology was far more accurate than any of these models, and none of the modules changed its accuracy in our tests by more than about one point. The next step is a test on photographs of leaves on
+the plant, including toxic look-alikes.
+
 \section*{Code and data availability}
-All code, configurations, unit tests, the outputs of every training run (metrics, probe results,
+Code, configurations, unit tests, the outputs of the training runs (metrics, probe results,
 per-image predictions and logs), the statistical analyses and the \LaTeX{} sources of this paper are
-publicly available at \url{https://github.com/Devguru-codes/research_paper_leaf}. Every number
-reported here is regenerated from those run outputs by the scripts in the repository, and the
-properties stated in \cref{sec:method} are verified by its unit tests (\cref{app:tests}). The image
-datasets are not redistributed; they are available from their original sources
-(\cref{sec:data}, \cref{sec:leafsnap})~\citep{roopashree2020dataset,pushpa2023dimpsar,leafsnap30}.
+available at \url{https://github.com/Devguru-codes/research_paper_leaf}. The numbers
+reported here are regenerated from those outputs by the scripts in the repository, and the
+properties stated in \cref{app:sva} are verified by its unit tests (\cref{app:tests}). The image
+datasets are not redistributed; they are available from their original sources~\citep{roopashree2020dataset,pushpa2023dimpsar,leafsnap30}.
+
+\section*{Use of generative AI}
+An AI assistant (Claude, Anthropic) was used to write and review code, to run and check the analyses, to grade the sample of leaf masks (\cref{sec:data}) and to draft and
+edit the text. The authors are responsible for the content.
+
+% TO COMPLETE BY THE AUTHORS before submission (required by most journals; not invented here):
+% \section*{CRediT author contributions}
+% \section*{Funding}
+% \section*{Declaration of competing interest}
+% \section*{Acknowledgements}

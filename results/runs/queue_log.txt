@@ -33,3 +33,43 @@
 2026-10-17 00:27:48 r4_mp_norot already COMPLETE, not pulled yet; pulling: ok
 2026-10-17 00:29:30 r4_dinov2 already COMPLETE, not pulled yet; pulling: ok
 2026-10-17 00:29:30 QUEUE DONE
+2026-12-23 12:41:35 waiting for dev123123456/sb-exp-r2-or3 to finish
+2026-12-23 15:07:34 dev123123456/sb-exp-r2-or3 finished: KernelWorkerStatus.COMPLETE
+2026-12-23 15:10:25 push r7_leaftoken attempt 1: ['Kernel version 1 successfully pushed.  Please check progress at https://www.kaggle.com/code/dev123123456/medleaf-esa-r7-leaftoken']
+2026-12-23 17:56:37 r7_leaftoken finished: KernelWorkerStatus.COMPLETE
+2026-12-23 17:58:34 pull r7_leaftoken: ok
+2026-12-23 17:58:34 QUEUE DONE
+2026-12-24 17:42:06 push r8_leaftoken34 attempt 1: ['Kernel push error: Maximum batch GPU session count of 2 reached.']
+2026-12-24 18:42:10 push r8_leaftoken34 attempt 1: ['Kernel push error: Maximum batch GPU session count of 2 reached.']
+2026-12-24 19:42:15 push r8_leaftoken34 attempt 1: ['Kernel push error: Maximum batch GPU session count of 2 reached.']
+2026-12-24 20:42:20 push r8_leaftoken34 attempt 1: ['Kernel push error: Maximum batch GPU session count of 2 reached.']
+2026-12-24 21:42:26 push r8_leaftoken34 attempt 1: ['Kernel version 1 successfully pushed.  Please check progress at https://www.kaggle.com/code/dev123123456/medleaf-esa-r8-leaftoken34']
+2026-12-26 13:14:51 r8_leaftoken34 already COMPLETE, not fully pulled; pulling: ok
+2026-12-26 13:17:44 push r8_leafsnap_lt attempt 1: ['Kernel push error: Maximum batch GPU session count of 2 reached.']
+2026-12-26 14:17:50 push r8_leafsnap_lt attempt 1: ['Kernel push error: Maximum batch GPU session count of 2 reached.']
+2026-12-26 15:17:54 push r8_leafsnap_lt attempt 1: ['Kernel push error: Maximum batch GPU session count of 2 reached.']
+2026-12-26 16:18:08 push r8_leafsnap_lt attempt 1: ['Kernel push error: Maximum batch GPU session count of 2 reached.']
+2026-12-26 17:18:13 push r8_leafsnap_lt attempt 1: ['Kernel version 1 successfully pushed.  Please check progress at https://www.kaggle.com/code/dev123123456/medleaf-esa-r8-leafsnap-lt']
+2026-12-26 20:01:14 r8_leafsnap_lt finished: KernelWorkerStatus.ERROR
+2026-12-26 20:01:19 pull r8_leafsnap_lt: 0 finished runs or the job status not downloaded; retrying
+2026-12-26 20:02:23 pull r8_leafsnap_lt: 0 finished runs or the job status not downloaded; retrying
+2026-12-26 20:03:28 pull r8_leafsnap_lt: 0 finished runs or the job status not downloaded; retrying
+2026-12-26 20:04:33 pull r8_leafsnap_lt: 0 finished runs or the job status not downloaded; retrying
+2026-12-26 20:05:40 pull r8_leafsnap_lt: 0 finished runs or the job status not downloaded; retrying
+2026-12-26 20:06:45 pull r8_leafsnap_lt: 0 finished runs or the job status not downloaded; retrying
+2026-12-26 20:07:50 pull r8_leafsnap_lt: 0 finished runs or the job status not downloaded; retrying
+2026-12-26 20:08:54 pull r8_leafsnap_lt: 0 finished runs or the job status not downloaded; retrying
+2026-12-26 20:09:59 pull r8_leafsnap_lt: 0 finished runs or the job status not downloaded; retrying
+2026-12-26 20:11:04 pull r8_leafsnap_lt: 0 finished runs or the job status not downloaded; retrying
+2026-12-26 20:12:10 push r8_leafsnap_lt attempt 2: ['Kernel version 2 successfully pushed.  Please check progress at https://www.kaggle.com/code/dev123123456/medleaf-esa-r8-leafsnap-lt']
+2026-12-28 14:40:45 push r8_strong_patch attempt 1: ['Kernel version 1 successfully pushed.  Please check progress at https://www.kaggle.com/code/dev123123456/medleaf-esa-r8-strong-patch']
+2026-12-28 18:14:38 r8_strong_patch finished: KernelWorkerStatus.COMPLETE
+2026-12-28 18:15:57 pull r8_strong_patch: ok
+2026-12-28 18:18:43 push r8_noveinloss attempt 1: ['Kernel version 1 successfully pushed.  Please check progress at https://www.kaggle.com/code/dev123123456/medleaf-esa-r8-noveinloss']
+2026-12-28 21:35:31 r8_noveinloss finished: KernelWorkerStatus.COMPLETE
+2026-12-28 21:36:28 pull r8_noveinloss: ok
+2026-12-28 21:36:36 push r8_leafsnap_lt attempt 1: ['Kernel version 3 successfully pushed.  Please check progress at https://www.kaggle.com/code/dev123123456/medleaf-esa-r8-leafsnap-lt']
+2026-12-29 03:16:52 r8_leafsnap_lt finished: KernelWorkerStatus.COMPLETE
+2026-12-29 03:19:14 pull r8_leafsnap_lt: ok
+2026-12-29 03:19:14 QUEUE DONE
+2026-12-29 17:48:39 push r9_mixstyle attempt 1: ['Kernel version 1 successfully pushed.  Please check progress at https://www.kaggle.com/code/dev123123456/medleaf-esa-r9-mixstyle']

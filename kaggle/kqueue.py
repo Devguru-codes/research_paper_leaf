@@ -1,6 +1,6 @@
 """Run Kaggle kernels strictly one at a time (pushing while one runs kills it).
 
-  python kaggle/kqueue.py main_cnx_s0 main_cnx_s12 main_vit ...
+  python kaggle/kqueue.py main_cnx_s0 main_cnx_s12 main_vit ... [--after=owner/other-notebook]
 For each name: push configs/jobs/<name>.yaml, poll until terminal, pull outputs into
 results/kaggle/<name>/, append a line to results/kaggle/queue_log.txt. A kernel that ends in
 ERROR is retried once (fresh version).
@@ -33,15 +33,27 @@ def log(msg):
         fh.write(line + "\n")
 
 
-def status(name):
+def status(name, ref=None):
+    ref = ref or f"{USER}/medleaf-esa-{name.replace('_', '-')}"
     for _ in range(5):
-        r = subprocess.run([sys.executable, "-m", "kaggle", "kernels", "status", f"{USER}/medleaf-esa-{name.replace('_', '-')}"],
+        r = subprocess.run([sys.executable, "-m", "kaggle", "kernels", "status", ref],
                            capture_output=True, text=True)
         out = (r.stdout + r.stderr).strip().splitlines()
         if out and "status" in out[-1]:
             return out[-1].split('"')[-2] if '"' in out[-1] else out[-1]
         time.sleep(30)
     return "UNKNOWN"
+
+
+def unfinished(out):
+    """(ids of jobs that failed or were skipped, number of finished training runs not downloaded)."""
+    st = next(out.rglob("job_status.json"), None)
+    if st is None:
+        return ["no job_status.json"], 0
+    jobs = json.loads(st.read_text())
+    done = sum(s["rc"] == 0 and "'src.train'" in str(s["args"]) for s in jobs.values())  # other jobs write no metrics.json
+    got = sum(1 for _ in out.rglob("metrics.json"))
+    return [i for i, s in jobs.items() if s["rc"] != 0], max(0, done - got)
 
 
 def pull(name):
@@ -53,13 +65,12 @@ def pull(name):
             api = KaggleApi()
             api.authenticate()
             api.kernels_output(f"{USER}/medleaf-esa-{name.replace('_', '-')}", path=str(out), file_pattern=r".*\.(log|json|csv|npz|pt)$")
-            # a cut-off download raises nothing: every job that ended with rc 0 must have its metrics.json
-            st = next(out.rglob("job_status.json"), None)
-            ok = sum(s["rc"] == 0 for s in json.loads(st.read_text()).values()) if st else 0
-            got = sum(1 for _ in out.rglob("metrics.json"))
-            if got >= ok:
-                return True
-            log(f"pull {name}: {got} of {ok} runs downloaded; retrying")
+            failed, missing = unfinished(out)  # a cut-off download raises nothing
+            if not missing and failed != ["no job_status.json"]:
+                if failed:
+                    log(f"{name} INCOMPLETE: jobs {', '.join(failed)} failed or were skipped; push them again")
+                return not failed
+            log(f"pull {name}: {missing} finished runs or the job status not downloaded; retrying")
             time.sleep(60)
             continue
         except Exception as e:  # network hiccups
@@ -70,11 +81,11 @@ def pull(name):
 
 def run(name):
     s0 = status(name)
-    if "COMPLETE" in s0 and any((ROOT / "results" / "kaggle" / name).rglob("metrics.json")):
+    if "COMPLETE" in s0 and unfinished(ROOT / "results" / "kaggle" / name) == ([], 0):
         log(f"{name} already COMPLETE and pulled; skipping")  # safe to restart the queue
         return True
     if "COMPLETE" in s0 and "--fresh" not in sys.argv:  # finished earlier but the pull failed: pull, don't re-run
-        log(f"{name} already COMPLETE, not pulled yet; pulling: {'ok' if pull(name) else 'FAILED'}")
+        log(f"{name} already COMPLETE, not fully pulled; pulling: {'ok' if pull(name) else 'FAILED'}")
         return True
     if any(k in s0 for k in ("RUNNING", "QUEUED")):  # adopt a kernel that is already running
         log(f"{name} already {s0}; waiting without re-pushing")
@@ -115,6 +126,11 @@ def run(name):
 
 
 if __name__ == "__main__":
+    for ref in [a[8:] for a in sys.argv[1:] if a.startswith("--after=")]:  # another project's notebook: let it finish
+        log(f"waiting for {ref} to finish")
+        while not any(k in (s := status(None, ref)) for k in ("COMPLETE", "ERROR", "CANCEL")):
+            time.sleep(180)
+        log(f"{ref} finished: {s}")
     for n in [a for a in sys.argv[1:] if not a.startswith("--")]:
         for _ in range(48):  # transient network/TLS errors must not kill the queue
             try:

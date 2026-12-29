@@ -7,6 +7,8 @@ Writes:
   fig_corruptions.pdf   MedLeaf-C accuracy per corruption family (severity-averaged)
   tab_main.tex          main table (mean +- sd over runs) per backbone and model
   tab_ablations.tex     ablation table (ConvNeXt-T)
+  tab_metrics.tex       macro-F1, top-3 accuracy and calibration on raw field photographs
+  fig_confusion.pdf     confusion matrices on raw field photographs
 """
 from __future__ import annotations
 
@@ -21,12 +23,18 @@ import pandas as pd
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
+from src.data.taxonomy import CLASSES, TAXONOMY  # noqa: E402
 from src.make_tables import collect  # noqa: E402
+from src.metrics import ece, softmax  # noqa: E402
+from src.stats import select  # noqa: E402
 
-MODELS = ["plain", "global", "patchpool", "maskpool", "strip", "slabonly", "sva"]
-LABEL = {"plain": "Plain", "global": "Global fusion", "patchpool": "Patch pooling", "maskpool": "Mask pooling", "strip": "Strip pooling", "slabonly": "Slab-only",
-         "sva": "SVA (ours)", "euler": "Euler token", "hadwiger": "Hadwiger token"}
-COLOR = {"plain": "#9e9e9e", "global": "#7aa6c2", "patchpool": "#d7ccc8", "maskpool": "#b39ddb", "strip": "#c2a77a", "slabonly": "#9fc27a", "sva": "#c0392b"}
+plt.rcParams.update({"font.size": 8, "axes.titlesize": 8.5, "axes.labelsize": 8.5, "legend.fontsize": 8, "pdf.fonttype": 42})
+
+MODELS = ["plain", "global", "patchpool", "maskpool", "leaftoken", "strip", "slabonly", "sva"]
+LABEL = {"plain": "Plain", "global": "Global fusion", "patchpool": "Patch pooling", "maskpool": "Mask pooling", "leaftoken": "Leaf tokens", "strip": "Strip pooling", "slabonly": "Slab-only",
+         "sva": "SVA", "euler": "Euler token", "hadwiger": "Hadwiger token"}
+COLOR = {"plain": "#7f7f7f", "global": "#56b4e9", "patchpool": "#f0e442", "maskpool": "#009e73", "leaftoken": "#000000",
+         "strip": "#e69f00", "slabonly": "#0072b2", "sva": "#d55e00"}  # Okabe-Ito, colour-blind safe
 BACKBONES = [("convnext_tiny", "ConvNeXt-T"), ("efficientnet_b0", "EffNet-B0"), ("vit_small", "ViT-S/16"), ("dinov2_small", "DINOv2-S/14"),
              ("bioclip2", "BioCLIP 2")]
 FAMILIES = ["gaussian_noise", "gaussian_blur", "jpeg", "low_resolution", "darken", "contrast", "hue_shift",
@@ -39,23 +47,24 @@ def main_runs(df):
 
 def fig_crossdomain(df, out):
     d = main_runs(df)
-    fig, axes = plt.subplots(1, 2, figsize=(9, 3.2), sharey=True)
-    for ax, mode in zip(axes, ["masked", "raw"]):
+    fig, axes = plt.subplots(2, 1, figsize=(6.5, 4.9), sharex=True, sharey=True)
+    for ax, mode in zip(axes, ["raw", "masked"]):
         col = f"crossdomain.{mode}.acc20"
         x = np.arange(len(BACKBONES))
-        w = 0.115
+        w = 0.105
         for i, m in enumerate(MODELS):
-            vals = [d[(d.backbone == b) & (d.model == m)][col].astype(float) if col in d else pd.Series(dtype=float)
-                    for b, _ in BACKBONES]
-            mu = [100 * v.mean() if len(v) else np.nan for v in vals]
-            sd = [100 * v.std() if len(v) > 1 else 0 for v in vals]
-            ax.bar(x + (i - 3) * w, mu, w, yerr=sd, color=COLOR[m], label=LABEL[m], capsize=2)
-        ax.set_xticks(x, [n for _, n in BACKBONES])
-        ax.set_title(f"Field photographs ({mode})")
+            vals = [100 * d[(d.backbone == b) & (d.model == m)][col].astype(float) for b, _ in BACKBONES]
+            mu = [v.mean() if len(v) else np.nan for v in vals]
+            sd = [v.std() if len(v) > 1 else 0 for v in vals]
+            ax.bar(x + (i - 3.5) * w, mu, w, yerr=sd, color=COLOR[m], label=LABEL[m], edgecolor="k", linewidth=0.3,
+                   error_kw=dict(lw=0.7, capsize=1.5))
+        ax.set_title({"raw": "Raw photographs (background kept)", "masked": "Masked photographs (background whitened)"}[mode])
+        ax.set_ylabel("20-way accuracy (%)")
+        ax.set_axisbelow(True)
         ax.grid(axis="y", alpha=0.3)
-    axes[0].set_ylabel("20-way accuracy (%)")
-    axes[1].legend(fontsize=7, loc="upper left")
-    fig.tight_layout()
+    axes[1].set_xticks(x, [n for _, n in BACKBONES])
+    fig.tight_layout(rect=(0, 0.09, 1, 1))
+    fig.legend(*axes[1].get_legend_handles_labels(), loc="lower center", ncol=4, frameon=False)
     fig.savefig(out / "fig_crossdomain.pdf")
     plt.close(fig)
 
@@ -71,21 +80,21 @@ def per_angle(run_dir):
 def fig_rotation(df, out):
     d = df[(df.backbone == "convnext_tiny") & (df.exp.isin(["main", "norot"])) & (df.protocol == "grouped")
            & (df.seed == 0)]
-    fig, axes = plt.subplots(1, 2, figsize=(9, 3.2), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(6.5, 3.4), sharey=True)
     for ax, rot in zip(axes, [True, False]):
         for m in MODELS:
             curves = [c for c in (per_angle(r) for r in d[(d.model == m) & (d.rot_aug == rot)].run_dir) if c is not None]
             if not curves:
                 continue
             c = pd.concat(curves, axis=1).mean(1) * 100
-            ax.plot(c.index, c.values, marker="o", ms=3, color=COLOR[m], label=LABEL[m])
-        ax.set_title("trained with rotation aug." if rot else "trained without rotation aug.")
+            ax.plot(c.index, c.values, marker="o", ms=2.5, lw=1, color=COLOR[m], label=LABEL[m])
+        ax.set_title("trained with random rotation" if rot else "trained without random rotation")
         ax.set_xlabel("rotation (degrees)")
         ax.set_xticks(range(0, 360, 60))
         ax.grid(alpha=0.3)
     axes[0].set_ylabel("accuracy (%)")
-    axes[1].legend(fontsize=7)
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0.15, 1, 1))
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncol=4, frameon=False)
     fig.savefig(out / "fig_rotation.pdf")
     plt.close(fig)
 
@@ -94,22 +103,23 @@ def fig_corruptions(df, out):
     d = main_runs(df)
     d = d[d.seed == 0]  # MedLeaf-C was run on different seed sets per model; seed 0 is common to all
     d = d[d.backbone == "convnext_tiny"]
-    fig, ax = plt.subplots(figsize=(9, 3.2))
+    fig, ax = plt.subplots(figsize=(6.5, 3.6))
     x = np.arange(len(FAMILIES))
+    models = [m for m in MODELS if m != "leaftoken"]  # the control has no MedLeaf-C runs
     w = 0.115
-    for i, m in enumerate(MODELS):
+    for i, m in enumerate(models):
         g = d[d.model == m]
         mu = []
         for f in FAMILIES:
             cols = [f"corruptions.{f}/{s}" for s in (1, 2, 3) if f"corruptions.{f}/{s}" in g]
             mu.append(100 * g[cols].astype(float).mean(1).mean() if cols and len(g) else np.nan)
-        ax.bar(x + (i - 3) * w, mu, w, color=COLOR[m], label=LABEL[m])
-    ax.set_xticks(x, [f.replace("_", " ") for f in FAMILIES], rotation=25, ha="right", fontsize=8)
+        ax.bar(x + (i - 3) * w, mu, w, color=COLOR[m], label=LABEL[m], edgecolor="k", linewidth=0.3)
+    ax.set_xticks(x, [f.replace("_", " ") for f in FAMILIES], rotation=30, ha="right")
     ax.set_ylabel("accuracy (%)")
-    ax.set_ylim(30, 101)
+    ax.set_ylim(0, 101)
     ax.grid(axis="y", alpha=0.3)
-    ax.legend(fontsize=7, ncol=5, loc="lower left")
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0.13, 1, 1))
+    fig.legend(*ax.get_legend_handles_labels(), loc="lower center", ncol=4, frameon=False)
     fig.savefig(out / "fig_corruptions.pdf")
     plt.close(fig)
 
@@ -192,7 +202,7 @@ def tab_strongaug(df, out):
     lines = ["\\begin{tabular}{ll" + "c" * len(cols) + "}", "\\toprule",
              "Augmentation & Model & " + " & ".join(n for _, n in cols) + " \\\\", "\\midrule"]
     for aug, g in [("standard", std), ("strong", strong)]:
-        for j, m in enumerate(["plain", "maskpool", "strip", "sva"]):
+        for j, m in enumerate(["plain", "patchpool", "maskpool", "strip", "sva"]):
             h = g[g.model == m]
             lines.append((aug if j == 0 else "") + f" & {LABEL[m]} & "
                          + " & ".join(fmt((h[h.seed == 0] if c == MEDLEAF else h)[c]) for c, _ in cols) + " \\\\")
@@ -200,6 +210,66 @@ def tab_strongaug(df, out):
     lines[-1] = "\\bottomrule"
     lines.append("\\end{tabular}")
     (out / "tab_strongaug.tex").write_text("\n".join(lines))
+
+
+def field_scores(run_dir, mode="raw"):
+    """20-way class probabilities (softmax over the species that occur) and labels 0..19 of one run."""
+    z = np.load(Path(run_dir) / f"preds_dimpsar_{mode}.npz")
+    seen, y = np.unique(z["label"], return_inverse=True)
+    return softmax(z["logits"][:, seen].astype(np.float64)), y, seen
+
+
+def field_metrics(p, y):
+    from sklearn.metrics import balanced_accuracy_score, f1_score
+    pred = p.argmax(1)
+    top3 = (np.argsort(-p, 1)[:, :3] == y[:, None]).any(1)
+    return dict(acc=(pred == y).mean(), bal=balanced_accuracy_score(y, pred), f1=f1_score(y, pred, average="macro"),
+                top3=top3.mean(), ece=ece(p, y), conf=p.max(1).mean())
+
+
+def tab_metrics(df, out):
+    """Further metrics on raw field photographs."""
+    rows = [("ConvNeXt-T", m, select(df, m, "convnext_tiny", "main")) for m in MODELS]
+    strong = df[(df.exp == "strongaug") & (df.backbone == "convnext_tiny")]
+    rows += [("ConvNeXt-T, strong aug.", m, strong[strong.model == m]) for m in ("plain", "strip")]
+    rows += [("BioCLIP 2", m, select(df, m, "bioclip2", "main")) for m in ("plain", "strip")]
+    cols = ["acc", "bal", "f1", "top3", "conf", "ece"]
+    lines = ["\\begin{tabular}{llrcccccc}", "\\toprule",
+             "Backbone & Model & Runs & Accuracy & Balanced acc. & Macro-F1 & Top-3 acc. & Mean confidence & ECE \\\\", "\\midrule"]
+    last = None
+    for bb, m, g in rows:
+        r = pd.DataFrame([field_metrics(*field_scores(d)[:2]) for d in g.run_dir]).mean() * 100
+        if last and bb != last:
+            lines.append("\\midrule")
+        lines.append(f"{bb if bb != last else ''} & {LABEL[m]} & {len(g)} & " + " & ".join(f"{r[c]:.1f}" for c in cols) + " \\\\")
+        last = bb
+    lines += ["\\bottomrule", "\\end{tabular}"]
+    (out / "tab_metrics.tex").write_text("\n".join(lines))
+
+
+def fig_confusion(df, out):
+    """Row-normalised confusion on raw field photographs, mean over the 25 runs; prints the largest confusions."""
+    fig, axes = plt.subplots(1, 2, figsize=(6.5, 3.55), sharey=True)
+    for ax, m in zip(axes, ["plain", "strip"]):
+        C = 0
+        for d in select(df, m, "convnext_tiny", "main").run_dir:
+            p, y, seen = field_scores(d)
+            C = C + np.histogram2d(y, p.argmax(1), bins=(np.arange(len(seen) + 1),) * 2)[0]
+        C = 100 * C / C.sum(1, keepdims=True)
+        im = ax.imshow(C, cmap="viridis", vmin=0, vmax=100)
+        names = [TAXONOMY[CLASSES[s]][3] for s in seen]
+        ax.set_xticks(range(len(seen)), range(1, len(seen) + 1), fontsize=5.5)
+        ax.set_yticks(range(len(seen)), [f"{n} {i}" for i, n in enumerate(names, 1)], fontsize=6.5, style="italic")
+        ax.set_title(LABEL[m])
+        ax.set_xlabel("predicted species")
+        off = C - np.diag(np.diag(C))
+        for k in np.argsort(-off.ravel())[:6]:
+            i, j = divmod(k, len(seen))
+            print(f"  {m}: {names[i]} -> {names[j]} {off[i, j]:.0f}%")
+    fig.tight_layout(rect=(0, 0, 0.9, 1))
+    fig.colorbar(im, cax=fig.add_axes([0.905, 0.2, 0.015, 0.66]), label="% of photographs")
+    fig.savefig(out / "fig_confusion.pdf")
+    plt.close(fig)
 
 
 if __name__ == "__main__":
@@ -210,7 +280,7 @@ if __name__ == "__main__":
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     df = collect(Path(a.root))
-    for f in (fig_crossdomain, fig_rotation, fig_corruptions, tab_main, tab_ablations, tab_strongaug):
+    for f in (fig_crossdomain, fig_rotation, fig_corruptions, tab_main, tab_ablations, tab_strongaug, tab_metrics, fig_confusion):
         try:
             f(df, out)
             print("ok", f.__name__)

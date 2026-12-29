@@ -1,6 +1,30 @@
 \section{Details of sweep-valuation attention}
 \label{app:sva}
-\paragraph{Filtration increments.} For each of $K{=}32$ directions $\theta$, a cell $c$ has height
+\paragraph{Weighted complex.} On a $96\times96$ grid in the frame given by the blade's centroid and root-mean-square radius (\cref{fig:overview}), blade and venation each become a
+weighted cubical complex: pixels are its points, neighbouring pixels are joined by edges, and four pixels form a square. With the leaf mask $m$, the predicted vein probability $v$ and small MLPs $g$ on mid-level features $f$, the pixel weights are
+$a_{\mathrm b}=m\,\sigma(g_{\mathrm b}(f))$ and $a_{\mathrm v}=m\,v\,\sigma(g_{\mathrm v}(f))$, and
+each edge and square inherits the minimum weight of its pixels,
+\begin{equation}
+  w_0(p)=a(p),\qquad w_1(e)=\min_{v\in e}a(v),\qquad w_2(q)=\min_{v\in q}a(v),
+  \label{eq:weights}
+\end{equation}
+so that a square is never weighted more than its edges, nor an edge more than its points; for binary weights this is the ordinary complex. With $H_d$ the weighted number of $d$-cells, area $A=H_2$, boundary length
+$P=2H_1-4H_2$ and Euler characteristic $\chi=H_0-H_1+H_2$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_overview.pdf}
+\caption{The sweep-valuation signal for one leaf (\textit{Ficus religiosa}) and one of the $K{=}32$
+directions. (a)~The leaf is partitioned into $T{=}16$ slabs along $\theta$ in its centroid/RMS frame.
+(b)~Ridge-filter vein pseudo-label that supervises the learned venation field. (c,d)~Area and
+perimeter increments per slab for the blade and the venation field, shown here with unit weights; in
+\SVA{} the cell weights are appearance-conditioned. Each slab's increments form the query of one
+token, which attends to the image patches of the same slab. The long perimeter in the last blade
+slabs comes from the drip tip.}
+\label{fig:overview}
+\end{figure}
+
+\paragraph{Increments per slab.} For each of $K{=}32$ directions $\theta$, a cell $c$ has height
 $h_\theta(c)=\max_{v\in c}\langle x_v,\theta\rangle$, and with the sigmoid relaxation of
 DECT~\citep{roell2024dect} the soft membership of height $h$ in slab $k$ of $T{=}16$ is
 \begin{equation}
@@ -63,8 +87,8 @@ full model inherit the rotation behaviour of the backbone and are evaluated empi
 Rotation-equivariant ECT tokenisation as such is not our contribution~\citep{blaser2026encoding}.
 \section{Unit tests of the structural signals}
 \label{app:tests}
-All properties used in \cref{sec:method} are checked by automated tests that ship with the code
-(35 tests, all passing; the list covers the properties used in this paper).
+All properties used in \cref{sec:sva,app:sva} are checked by automated tests that ship with the code
+(44 tests, all passing; the list covers the properties used in this paper).
 \begin{itemize}
 \item \textbf{Exact Euler characteristic.} On toy shapes (disk, annulus, two disks, a lens-shaped
   leaf, and the lens with two holes; $\chi=1,0,2,1,-1$) the cubical $\chi=V-E+F$ of the binary set
@@ -85,6 +109,8 @@ All properties used in \cref{sec:method} are checked by automated tests that shi
   bijectively onto cells of the same dimension; for rotations by $2\pi/K$ it holds up to grid resampling.
 \item \textbf{Mask pooling.} The mask-pooling control is unchanged when patch tokens outside the leaf
   mask are altered.
+\item \textbf{Leaf tokens.} The control has the same parameters as strip pooling and is unchanged when patch tokens are
+  shuffled within the leaf; strip pooling is not.
 \item \textbf{Fuzzy subcomplex.} Learned cell weights satisfy $w(\text{coface})\le w(\text{face})$, and
   gradients reach the per-pixel weights.
 \item \textbf{Splits.} Under the grouped protocol no exact duplicate or re-shot group crosses a fold
@@ -92,7 +118,8 @@ All properties used in \cref{sec:method} are checked by automated tests that shi
 \end{itemize}
 
 \section{Species and taxonomy}
-\begin{table}[h]
+\Cref{tab:taxonomy} lists the species, their families and the number of images.
+\begin{table}[H]
 \centering
 \caption{The 30 species (APG~IV order and family) and the number of images after de-duplication.}
 \label{tab:taxonomy}
@@ -101,7 +128,8 @@ All properties used in \cref{sec:method} are checked by automated tests that shi
 \end{table}
 \section{Field-photo test set}
 \label{app:field}
-\begin{table}[h]
+\Cref{tab:dimpsar} gives the mapping from DIMPSAR folders to species, and \cref{tab:fieldspecies} the results per species.
+\begin{table}[H]
 \centering
 \caption{DIMPSAR folders used for the field test, the species they were mapped to (checked visually),
 and the number of images in which our masker found a leaf. Kannada \emph{Arali} denotes
@@ -111,14 +139,14 @@ and the number of images in which our masker found a leaf. Kannada \emph{Arali} 
 \input{figures/tab_dimpsar_map.tex}
 \end{table}
 
-\begin{table}[h]
+\begin{table}[H]
 \centering
 \caption{Field photographs per species, sorted by the accuracy of the plain model: DIMPSAR photographs,
 photographs excluded because our masker found no plausible leaf, median share of the crop covered by
 the leaf, and 20-way accuracy (\%) on raw photographs (ConvNeXt-T, mean over all runs). The plain model
-fails mostly on species with ovate to elliptic leaves without a distinctive outline; the exclusions
-concentrate on the compound-leaved \textit{Moringa} and \textit{Azadirachta}. The localisation gain
-is unrelated to leaf share (Spearman $\rho=-0.06$, $p=0.81$).}
+is weakest on \textit{Jasminum} and \textit{Nyctanthes}; for the latter and for \textit{Syzygium cumini} the field leaves look unlike the studio
+leaves (\cref{sec:data}). The exclusions concentrate on the compound-leaved \textit{Moringa} and \textit{Azadirachta}. The gain of strip pooling over plain
+is unrelated to leaf share (Spearman $\rho=-0.14$, $p=0.57$).}
 \label{tab:fieldspecies}
 \scriptsize
 \input{figures/tab_field_failures.tex}
@@ -126,34 +154,83 @@ is unrelated to leaf share (Spearman $\rho=-0.06$, $p=0.81$).}
 
 \section{Computational cost}
 \label{app:cost}
-\begin{table}[h]
+\Cref{tab:cost} compares the cost of the models and of the leaf masker.
+\begin{table}[H]
 \centering
 \caption{Parameters, GFLOPs (one image at training resolution) and median batch-1 latency on a laptop
-RTX~3050 GPU and on CPU. Mask pooling and strip pooling add almost no cost; the sweep-based models
-roughly double CPU and GPU latency, mostly because of the histogram operations.}
+RTX~3050 GPU and on CPU. GFLOPs count a multiply-add as two operations and were counted in the CPU runs; fused attention on the GPU is counted differently (up to 6 GFLOPs more for ViT-S). Mask pooling and strip pooling add less than 1\% GFLOPs and
+2--5\,ms on the GPU; the sweep-based models
+cost up to about twice the latency of the plain model.}
 \label{tab:cost}
 \scriptsize
 \resizebox{\linewidth}{!}{\input{figures/tab_cost.tex}}
 \end{table}
 
+\section{Ablations of \SVA{}}
+\label{sec:abl}
+\Cref{tab:abl} varies one ingredient of \SVA{} at a time (ConvNeXt-T). A single-seed screen on folds
+0--2 (lower block) was followed by the four most informative ablations on all 5 folds $\times$ 3
+seeds (upper block), compared with \SVA{} on the same runs. The screen overstated all four effects that were repeated,
+because its \SVA{} reference happened to be strong (53.1\% raw vs.\ 49.3\% over seeds 0--2). With
+three seeds, a coarser sweep costs $5.1$ [$1.1$, $9.1$] raw points (15/15; Holm $p=0.065$ over the four ablations) and unit cell weights
+$4.5$ [$-0.5$, $9.5$] (13/15); Euler tokens transfer slightly worse than area and perimeter ($-2.6$,
+12/15, n.s.), although they are the only ConvNeXt-T tokens that make the model respond more to holes in
+the blade than to margin edits (\cref{sec:topo}); and restricting attention to the slab is not needed (global attention 49.3\% vs.\
+49.3\%). These effects concern the internal design of \SVA{}; as shown above, the full module is not
+better than token heads without any measurement. The vein head reproduces its ridge-filter
+supervision closely on held-out leaves (Pearson $r=0.96$, Dice $0.74$--$0.76$ inside the blade),
+which measures agreement with the pseudo-label, not with traced veins.
+
+\begin{table}[H]
+\centering
+\caption{Ablations of \SVA{} (ConvNeXt-T, \%), each block sorted by raw field accuracy and compared
+with \SVA{} on the same runs. Rotation is evaluated on seed 0 only.}
+\label{tab:abl}
+\small
+\resizebox{\linewidth}{!}{\input{figures/tab_ablations.tex}}
+\end{table}
+
+\section{Corruptions and cue conflict}
+\label{app:corr}
+On MedLeaf-C (\cref{fig:corruptions}) the models with an extra branch are more robust on ConvNeXt-T (seed 0: plain 81.1\%,
+patch pooling 84.3\%, mask pooling 84.7\%, strip 87.6\%, \SVA{} 88.6\%, slab-only 89.4\%), with the gains
+coming from noise, blur, JPEG and low-resolution corruptions; colour, occlusion and background
+corruptions are near ceiling for all models, and on the other backbones all variants are within about
+one point. This comparison favours the mask-based models, however: under corruption they receive the
+\emph{true} leaf mask, while the plain and patch-pooling models receive none. Its mask-free part, patch
+pooling over plain ($+3.2$ points on seed 0), is about as large as the further step from mask pooling to
+the token heads, so we read MedLeaf-C as consistent with, but not evidence for, a texture-robustness
+mechanism. Shape bias remains low everywhere (6--14\%): when a silhouette is filled with another
+species' lamina, all models mostly follow the lamina. The token heads raise ConvNeXt-T shape bias
+only slightly (plain 6.5\%, strip 9.1\%, \SVA{} 9.0\%; seed 0), and BioCLIP~2 is the most shape-biased
+backbone (14\%). None of the models is therefore shape-based.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_corruptions.pdf}
+\caption{MedLeaf-C accuracy per corruption family (ConvNeXt-T, seed 0, severity-averaged). Mask-based
+models receive the true leaf mask under corruption.}
+\label{fig:corruptions}
+\end{figure}
+
 \section{Topology sensitivity}
 \label{sec:topo}
 The topology-destruction probe compares edits that change the blade's Euler characteristic (three
 interior holes, $\Delta\chi=-3$) with edits that remove the same area from the margin ($\Delta\chi=0$).
-The two edit types are not perceptually identical (median LPIPS 0.045 vs.\ 0.030), so we compare them
+The two edit types are not perceptually identical (median LPIPS 0.054 vs.\ 0.030), so we compare them
 only within LPIPS strata that contain both (10 quantile bins, at least five edits of each kind) and
 report the stratum-weighted log-ratio of the prediction change (KL divergence),
 $\log(\mathrm{KL}_{\text{holes}}/\mathrm{KL}_{\text{bites}})$, with a bootstrap 95\% interval
-(\cref{tab:topo}). Every ImageNet ConvNeXt-T and ViT-S model responds \emph{less} to holes than to
-margin bites, even though the holes are the more visible edit. The only ConvNeXt-T model that responds
-more to holes is the Euler-token variant of \SVA{} ($+0.73$ [$+0.54$, $+0.96$]), so measured topology
-does change what a model is sensitive to. BioCLIP~2 responds more to holes for every variant ($+1.3$ to
-$+1.6$), i.e.\ the foundation model is topology-sensitive by itself. Topological sensitivity can thus
+(\cref{tab:topo}). Every ImageNet ConvNeXt-T and ViT-S model but one responds \emph{less} to holes than to
+margin bites, even though the holes are the more visible edit. The exception is the Euler-token variant of \SVA{} ($+0.73$ [$+0.54$, $+0.96$]), so the choice of token changes what a model is sensitive to; a token that adds area and perimeter to the Euler
+characteristic does not have this effect ($-1.67$ [$-1.90$, $-1.39$]). BioCLIP~2 responds more to holes for every variant ($+1.3$ to
+$+1.6$), but within the strata the holes are still the slightly stronger edit (median LPIPS 0.037--0.045 vs.\ 0.030). This imbalance
+works against the negative ratios of the other backbones, but may explain part of the positive ones, so we do not conclude that BioCLIP~2 is sensitive to topology as such. Topological sensitivity can thus
 be induced, but it did not help species transfer (\cref{sec:abl}). Edits of the venation could not be
 matched perceptually (only 25\% of vein edits fall inside the LPIPS range of their controls), so we
 draw no conclusion from them.
 
-\begin{table}[h]
+\begin{table}[H]
 \centering
 \caption{LPIPS-matched response to topology-changing holes relative to area-matched margin bites,
 $\log(\mathrm{KL}_{\text{holes}}/\mathrm{KL}_{\text{bites}})$ with bootstrap 95\% CI (seed 0, 5 folds).
@@ -165,37 +242,54 @@ Negative: the model reacts more to margin geometry than to topology.}
 
 \section{Additional results}
 \label{app:extra}
-\begin{figure}[h]
+\begin{table}[H]
+\centering
+\caption{Robustness of the raw-photograph contrasts (ConvNeXt-T, accuracy points). 18 species: without
+\textit{S.\ cumini} and \textit{N.\ arbor-tristis}, whose field leaves look unlike the studio leaves. Species as the unit:
+$t$-interval over 20 per-species differences, and the range of the mean difference when any one species is removed. Seeds as the unit:
+$t$-interval over seed means (5 seeds). Intervals are not corrected for multiple tests.}
+\label{tab:robust}
+\small
+\resizebox{\linewidth}{!}{\input{figures/tab_robust.tex}}
+\end{table}
+
+\begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{figures/fig_rotation.pdf}
 \caption{Accuracy versus test-time rotation (ConvNeXt-T, seed 0, mean over 5 folds), trained with
-(left) and without (right) rotation augmentation.}
+(left) and without (right) rotation augmentation. The vertical axis starts at 93\%.}
 \label{fig:rotation}
 \end{figure}
 
-\begin{figure}[h]
-\centering
-\includegraphics[width=\linewidth]{figures/fig_corruptions.pdf}
-\caption{MedLeaf-C accuracy per corruption family (ConvNeXt-T, seed 0, severity-averaged). Mask-based
-models receive the true leaf mask under corruption.}
-\label{fig:corruptions}
-\end{figure}
-
-\begin{table}[h]
-\centering
-\caption{Ablations of \SVA{} (ConvNeXt-T, \%), each block sorted by raw field accuracy and compared
-with \SVA{} on the same runs. Rotation is evaluated on seed 0 only.}
-\label{tab:abl}
-\small
-\resizebox{\linewidth}{!}{\input{figures/tab_ablations.tex}}
-\end{table}
-
-
-\begin{table}[h]
+\begin{table}[H]
 \centering
 \caption{LeafSnap30 contrasts extended to five seeds (ConvNeXt-T, 25 matched runs, 30-way accuracy;
 not pre-registered, see \cref{sec:leafsnap}). Columns as in \cref{tab:contrasts}; one Holm family.}
 \label{tab:leafsnap_all}
 \small
 \resizebox{\linewidth}{!}{\input{figures/tab_contrasts_leafsnap_all.tex}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{LeafSnap30 contrasts on the 1{,}647 distinct field photographs without contradictory labels (ConvNeXt-T, 30-way
+accuracy): the two pre-registered seeds (top) and all five (bottom). Columns as in \cref{tab:contrasts}; one Holm family each.}
+\label{tab:leafsnap_clean}
+\small
+\resizebox{\linewidth}{!}{\input{figures/tab_contrasts_leafsnap_clean.tex}}
+
+\medskip
+\resizebox{\linewidth}{!}{\input{figures/tab_contrasts_leafsnap_all_clean.tex}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{The leaf-token control on LeafSnap30 (ConvNeXt-T, 25 matched runs, 30-way accuracy; not pre-registered): all field photographs (top) and
+the 1{,}647 distinct ones without contradictory labels (bottom). Columns as in \cref{tab:contrasts}; one Holm family each.}
+\label{tab:leafsnap_control}
+\small
+\resizebox{\linewidth}{!}{\input{figures/tab_contrasts_leafsnap_control.tex}}
+
+\medskip
+\resizebox{\linewidth}{!}{\input{figures/tab_contrasts_leafsnap_control_clean.tex}}
 \end{table}

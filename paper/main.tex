@@ -12,23 +12,28 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{cleveref}
 \usepackage{siunitx}
-\usepackage{caption,subcaption}
+\usepackage{caption,subcaption,float,placeins}
 
 \newcommand{\dchi}{\Delta\chi}
 \newcommand{\R}{\mathbb{R}}
-\newcommand{\ESA}{ESA}
 \newcommand{\SVA}{SVA}
-\newcommand{\SVF}{SV-Former}
-\newcommand{\ESF}{ES-Former}
 \newtheorem{proposition}{Proposition}
-% filled when the last two Kaggle runs finish (red until then)
-\newcommand{\PENDING}[1]{\textcolor{red}{[#1]}}
 
-\title{What Makes Medicinal Leaf Classifiers Transfer from Studio to Field?\\
-A Controlled Study of Leaf Location, Localised Pooling and Measured Geometry}
-\author{Author names withheld}
+\title{What Makes Medicinal Leaf Classifiers Transfer from Studio to Smartphone Photographs?\\
+A Controlled Study of Leaf Location, Token Pooling and Measured Geometry}
+\author{Devguru Tiwari \and Swati Hira\thanks{Corresponding author.}\\[6pt]
+\normalsize Department of Computer Science and Engineering,\\
+\normalsize Indian Institute of Information Technology Nagpur, 441108, Maharashtra, India}
 \date{}
+\Crefname{enumi}{item}{items}
 
+% \mixfalse hides the MixStyle comparison until its runs are analysed
+\newif\ifmix\mixfalse
+\emergencystretch=1.5em
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.8}
+\renewcommand{\dblfloatpagefraction}{0.8}
 \begin{document}
 \maketitle
 

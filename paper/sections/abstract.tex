@@ -1,25 +1,19 @@
 \begin{abstract}
-Medicinal-leaf classifiers report near-perfect accuracy on studio photographs of single leaves, but
-how they transfer to field photographs, and why, is largely unknown. We study this on the 30-species
-Medicinal Leaf Dataset with a de-duplicated, leaf-grouped protocol, testing on 2{,}000 DIMPSAR field
-photographs of 20 shared species. Holding backbone, data and training fixed, we climb a ladder of
-matched models: a plain classifier, an extra branch on mid-level features, the same branch pooled over
-the leaf mask, localised pooling over image strips or object-centred sweep slabs, and
-\emph{sweep-valuation attention} (\SVA{}), a module we introduce whose slab tokens also carry the area
-and boundary length of learned, appearance-weighted cubical complexes of the blade and venation. Clean
-accuracy is saturated for every model. On raw field photographs, ConvNeXt-T (5 folds $\times$ up to 5
-seeds, corrected resampled tests, Holm correction) gains 12--14 points over a plain model (33.6\%). The
-gain has three parts: mid-level features ($+3.5$, not significant), knowing where the leaf is ($+4.0$,
-which vanishes once the background is whitened) and pooling locally within the leaf ($+4.6$ to $+6.2$).
-Leaf location and localisation persist under strong background-compositing augmentation, which raises
-every model (best 55\%) but replaces neither. Measured geometry adds little if anything: \SVA{}
-(47.4\%) is statistically tied with strip pooling (46.8\%) and its own measurement-free variant, and
-fusing the same measurements globally is equivalent to the plain model within $\pm3$ points. The
-gains are small on EfficientNet-B0 and absent on ViTs; the BioCLIP~2 foundation model reaches 81\%
-without any module, whereas a general self-supervised DINOv2 ViT reaches 52\%. A pre-registered replication on
-LeafSnap30, whose field photographs show leaves on plain paper, confirms two of four predictions
-(no leaf-location effect, no benefit of measured geometry); a smaller total gain holds for strip
-pooling ($+4.1$ points) but not for \SVA{}, and the localisation gain ($+2.5$) is not significant. Extending it to five seeds after the fact makes
-both total gains significant (strip $+5.7$, \SVA{} $+4.0$), while localisation ($+3.3$) still is not. Code, all run outputs and the probes are released at
-\url{https://github.com/Devguru-codes/research_paper_leaf}.
+Medicinal-leaf classifiers report near-perfect accuracy on studio photographs, but are rarely tested on photographs
+taken elsewhere. We train on the 30-species Medicinal Leaf Dataset and test on 2{,}000 smartphone photographs of
+picked leaves from 20 shared species (DIMPSAR). All fine-tuned models exceed 99\% on studio images, yet a standard
+network (ConvNeXt-T) falls to 33.6\% on the phone photographs. To find out what helps, we compare matched models that differ
+in one or two ingredients (5 folds $\times$ 5 seeds). The best ones gain 12--14 points over the standard network. Averaging features over the
+leaf instead of the whole image adds 4.0 points, and a small transformer head on strips of the leaf a further 5.7. A control of the same size
+without strips shows that much of this last step comes from the deeper head; the share of the strips themselves
+(2--3 points on two datasets) is consistent but not statistically significant. Measuring the leaf's geometry explicitly,
+with a module we introduce, brings no detectable benefit. In a pre-registered replication on LeafSnap30, strip pooling again beats
+the standard network ($+4.1$ points; $+5.8$ after removing duplicated photographs we found in that test set) and the leaf mask
+matters less, as predicted; the module with measured geometry misses significance there. The gains are small or
+uncertain on other backbones, and the biology foundation model BioCLIP~2 reaches 79\% without any training on our leaves.
+Studio accuracy is therefore no guide to accuracy on phone photographs, and the choice of pre-trained model matters more than
+the pooling design. Code and run outputs are available at \url{https://github.com/Devguru-codes/research_paper_leaf}.
 \end{abstract}
+
+\noindent\textbf{Keywords:} medicinal plants; leaf identification; domain shift; smartphone photographs; attention pooling;
+foundation models; reproducibility

@@ -1,0 +1,339 @@
+{
+ "1": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"main\"",
+    "protocol=\"grouped\"",
+    "epochs=40",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"convnext_tiny\"",
+    "fold=1",
+    "seed=0",
+    "evals=[\"crossdomain\"]",
+    "variant=\"leaftoken\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 31.84,
+  "gpu": 1
+ },
+ "0": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"main\"",
+    "protocol=\"grouped\"",
+    "epochs=40",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"convnext_tiny\"",
+    "fold=0",
+    "seed=0",
+    "evals=[\"crossdomain\"]",
+    "variant=\"leaftoken\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 31.84,
+  "gpu": 0
+ },
+ "3": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"main\"",
+    "protocol=\"grouped\"",
+    "epochs=40",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"convnext_tiny\"",
+    "fold=3",
+    "seed=0",
+    "evals=[\"crossdomain\"]",
+    "variant=\"leaftoken\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 15.24,
+  "gpu": 0
+ },
+ "2": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"main\"",
+    "protocol=\"grouped\"",
+    "epochs=40",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"convnext_tiny\"",
+    "fold=2",
+    "seed=0",
+    "evals=[\"crossdomain\"]",
+    "variant=\"leaftoken\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 16.07,
+  "gpu": 1
+ },
+ "4": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"main\"",
+    "protocol=\"grouped\"",
+    "epochs=40",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"convnext_tiny\"",
+    "fold=4",
+    "seed=0",
+    "evals=[\"crossdomain\"]",
+    "variant=\"leaftoken\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 15.31,
+  "gpu": 0
+ },
+ "5": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"main\"",
+    "protocol=\"grouped\"",
+    "epochs=40",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"convnext_tiny\"",
+    "fold=0",
+    "seed=1",
+    "evals=[\"crossdomain\"]",
+    "variant=\"leaftoken\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 15.79,
+  "gpu": 1
+ },
+ "6": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"main\"",
+    "protocol=\"grouped\"",
+    "epochs=40",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"convnext_tiny\"",
+    "fold=1",
+    "seed=1",
+    "evals=[\"crossdomain\"]",
+    "variant=\"leaftoken\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 15.28,
+  "gpu": 0
+ },
+ "7": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"main\"",
+    "protocol=\"grouped\"",
+    "epochs=40",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"convnext_tiny\"",
+    "fold=2",
+    "seed=1",
+    "evals=[\"crossdomain\"]",
+    "variant=\"leaftoken\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 16.13,
+  "gpu": 1
+ },
+ "8": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"main\"",
+    "protocol=\"grouped\"",
+    "epochs=40",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"convnext_tiny\"",
+    "fold=3",
+    "seed=1",
+    "evals=[\"crossdomain\"]",
+    "variant=\"leaftoken\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 15.22,
+  "gpu": 0
+ },
+ "9": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"main\"",
+    "protocol=\"grouped\"",
+    "epochs=40",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"convnext_tiny\"",
+    "fold=4",
+    "seed=1",
+    "evals=[\"crossdomain\"]",
+    "variant=\"leaftoken\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 16.11,
+  "gpu": 1
+ },
+ "10": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"main\"",
+    "protocol=\"grouped\"",
+    "epochs=40",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"convnext_tiny\"",
+    "fold=0",
+    "seed=2",
+    "evals=[\"crossdomain\"]",
+    "variant=\"leaftoken\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 14.77,
+  "gpu": 0
+ },
+ "11": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"main\"",
+    "protocol=\"grouped\"",
+    "epochs=40",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"convnext_tiny\"",
+    "fold=1",
+    "seed=2",
+    "evals=[\"crossdomain\"]",
+    "variant=\"leaftoken\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 16.06,
+  "gpu": 1
+ },
+ "12": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"main\"",
+    "protocol=\"grouped\"",
+    "epochs=40",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"convnext_tiny\"",
+    "fold=2",
+    "seed=2",
+    "evals=[\"crossdomain\"]",
+    "variant=\"leaftoken\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 15.17,
+  "gpu": 0
+ },
+ "13": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"main\"",
+    "protocol=\"grouped\"",
+    "epochs=40",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"convnext_tiny\"",
+    "fold=3",
+    "seed=2",
+    "evals=[\"crossdomain\"]",
+    "variant=\"leaftoken\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 16.06,
+  "gpu": 1
+ },
+ "15": {
+  "args": [
+   [
+    "src.baseline_frozen",
+    "xception"
+   ]
+  ],
+  "rc": 0,
+  "minutes": 3.73,
+  "gpu": 1
+ },
+ "14": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"main\"",
+    "protocol=\"grouped\"",
+    "epochs=40",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"convnext_tiny\"",
+    "fold=4",
+    "seed=2",
+    "evals=[\"crossdomain\"]",
+    "variant=\"leaftoken\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 15.36,
+  "gpu": 0
+ },
+ "16": {
+  "args": [
+   [
+    "src.baseline_frozen",
+    "bioclip2"
+   ]
+  ],
+  "rc": 0,
+  "minutes": 7.52,
+  "gpu": 1
+ }
+}

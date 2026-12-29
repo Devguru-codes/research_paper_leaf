@@ -1,0 +1,18 @@
+src.baseline_frozen xception
+Downloading: "https://github.com/rwightman/pytorch-image-models/releases/download/v0.1-cadene/xception-43020ad28.pth" to /root/.cache/torch/hub/checkpoints/xception-43020ad28.pth
+{
+ "svm": {
+  "studio": {
+   "acc30": 0.983557053770393,
+   "acc_seen": 0.983557053770393
+  },
+  "raw": {
+   "acc30": 0.05600000000000001,
+   "acc_seen": 0.1298
+  },
+  "masked": {
+   "acc30": 0.17109999999999997,
+   "acc_seen": 0.2189
+  }
+ }
+}
