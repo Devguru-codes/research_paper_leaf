@@ -1,22 +1,20 @@
 \section{Data}
 \label{sec:data}
 
-\paragraph{Studio photographs.} We train on the segmented subset of the Medicinal Leaf Dataset~\citep{roopashree2020dataset} (CC BY 4.0): 1{,}835 photographs of
-single leaves from 30 Indian medicinal species on a white background, 34--122 per species, from 19 families (\cref{tab:taxonomy}).
-Our audit found 10 pairs of identical files, leaving 1{,}825 images, and 22 groups of images that show the same physical leaf again.
-All results use stratified 5-fold cross-validation that keeps these groups intact. Random splits leak 1.4--3.0\% of the test images of each fold, although we find no sign that this inflated studio
-accuracy (\cref{sec:leak}). Leaf masks come from thresholding the white background, and each image is cropped to a square centred on the leaf. The
-audit criteria and preprocessing are given in \cref{app:protocol}.
+\paragraph{Studio photographs.} The training images are the segmented subset of the Medicinal Leaf Dataset~\citep{roopashree2020dataset} (CC BY 4.0). It contains 1{,}835 photographs of
+single leaves on a white background, from 30 Indian medicinal species in 19 families, with 34--122 photographs per species (\cref{tab:taxonomy}).
+In an audit we found 10 pairs of identical files, which leaves 1{,}825 images, and 22 groups of images that show the same physical leaf more than once.
+We used stratified 5-fold cross-validation that keeps these groups intact. With random splits, 1.4--3.0\% of the test images of each fold would leak, although we found no sign that this inflated studio
+accuracy (\cref{sec:leak}). Leaf masks come from thresholding the white background, and each image is cropped to a square centred on the leaf. \Cref{app:protocol} gives the
+audit criteria and the preprocessing.
 
-\paragraph{Phone photographs.} We test on the single-leaf subset of DIMPSAR~\citep{pushpa2023dimpsar}
-(CC BY 4.0), taken with smartphones. It shows picked leaves on varied surfaces (walls, paper, tiles, soil, cloth), not leaves on the plant; we call these field
-photographs for short. Twenty species overlap ours. Leaves are localised with our own masker, a segmentation network trained only on
-our studio leaves pasted onto textures~\citep{cimpoi2014dtd} and procedural backgrounds. It defines the test set for every model: each
-photograph is cropped around the largest predicted leaf, and the 118 of 2{,}118 photographs (5.6\%) in which it finds no plausible leaf are excluded, leaving 2{,}000.
-The \emph{raw} condition keeps the background inside the crop; the \emph{masked} condition whitens it.
+\paragraph{Phone photographs.} The test images are the single-leaf subset of DIMPSAR~\citep{pushpa2023dimpsar}
+(CC BY 4.0), taken with smartphones. They show picked leaves on varied surfaces (walls, paper, tiles, soil, cloth). We call them field photographs for short, although they do not show leaves on the plant. Twenty species overlap ours. To locate the leaves we trained our own masker, a segmentation network trained only on our studio leaves pasted onto textures~\citep{cimpoi2014dtd} and procedural backgrounds. The masker defines the test set for every model, because each
+photograph is cropped around the largest leaf it predicts. It found no plausible leaf in 118 of the 2{,}118 photographs (5.6\%); we excluded these, leaving 2{,}000.
+In the \emph{raw} condition the background inside the crop is kept, and in the \emph{masked} condition it is whitened.
 
-\paragraph{Known problems of the field set.} (i)~In two species, \textit{Syzygium cumini} and \textit{Nyctanthes arbor-tristis}, the field leaves do not look like the studio
+\paragraph{Known problems of the field set.} In two species, \textit{Syzygium cumini} and \textit{Nyctanthes arbor-tristis}, the field leaves do not look like the studio
 leaves. A botanist has since confirmed the species labels, but we do not know why the leaves look different, so we report the main contrasts with and
-without these 123 photographs. (ii)~19 photographs are exact copies of another one, and some leaves were
-photographed several times, so the photographs are not 2{,}000 independent leaves. (iii)~The masker sometimes fails. An AI assistant (Claude) graded 200 randomly drawn masks once, and a person checked the
-grades: 15 (7.5\%, 95\% interval 4.6--12.0\%) miss a large part of the leaf and 3 are borderline.
+without these 123 photographs. The photographs are also not 2{,}000 independent leaves: 19 are exact copies of another one, and some leaves were
+photographed several times. Finally, the masker sometimes fails. An AI assistant (Claude) graded 200 randomly drawn masks once, and a person checked the
+grades. Of these masks, 15 (7.5\%, 95\% interval 4.6--12.0\%) miss a large part of the leaf and 3 are borderline.

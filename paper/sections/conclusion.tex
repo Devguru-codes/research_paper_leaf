@@ -1,9 +1,9 @@
 \section{Conclusion}
 \label{sec:conclusion}
-Classifiers that are nearly perfect on studio photographs of medicinal leaves can fail on phone photographs of the same species, so studio accuracy should not be used to judge them. For an ImageNet
-ConvNeXt-T, a simple recipe recovers part of the loss: strong augmentation (random backgrounds, blur and noise), mid-level features averaged over the leaf, and a small transformer head on strips of the leaf.
+Classifiers that are nearly perfect on studio photographs of medicinal leaves can fail on phone photographs of the same species, so they should not be judged by studio accuracy. For an ImageNet
+ConvNeXt-T, a simple recipe recovered part of the loss: strong augmentation (random backgrounds, blur and noise), mid-level features averaged over the leaf, and a small transformer head on strips of the leaf.
 On DIMPSAR, much of the last gain may not come from looking at the strips separately, and explicit measurements of leaf geometry
-add nothing we could detect. A replication on LeafSnap30 confirmed the gain of strip pooling over the plain model, by a smaller margin, but not a significant gain over mask pooling.
+added nothing we could detect. A replication on LeafSnap30 confirmed the gain of strip pooling over the plain model, by a smaller margin, but not a significant gain over mask pooling.
 A foundation model for biology was far more accurate than any of these models. The next step is a test on photographs of leaves on
 the plant, including toxic look-alikes.
 
@@ -21,11 +21,12 @@ datasets are not redistributed; they are available from their original sources~\
 \textbf{Devguru Tiwari}: Methodology, Software, Formal analysis, Visualization, Writing -- original draft.
 \textbf{S.~R. Sathe}: Supervision, Writing -- review \& editing.
 
+\section*{Declaration of competing interest}
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Funding}
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+
 \section*{Use of generative AI}
 An AI assistant (Claude, Anthropic) was used to write and review code, to run and check the analyses, to grade the sample of leaf masks (\cref{sec:data}) and to draft and
 edit the text. The authors are responsible for the content.
-
-% TO COMPLETE BY THE AUTHORS before submission (required by most journals; not invented here):
-% \section*{Funding}
-% \section*{Declaration of competing interest}
-% \section*{Acknowledgements}

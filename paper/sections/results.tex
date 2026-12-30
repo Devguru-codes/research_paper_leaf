@@ -1,11 +1,11 @@
 \section{Results}
 \label{sec:results}
 
-Differences are in accuracy points, with 95\% intervals in brackets and the number of matched runs in which the first model wins.
+Differences are given in accuracy points, with 95\% intervals in brackets and the number of matched runs in which the first model wins.
 
 \subsection{Studio accuracy is saturated}
-Every model on every backbone reaches 99.8--100\% accuracy on studio photographs and at least 98.5\% under any rotation (\cref{tab:main}). The studio benchmark therefore
-cannot separate the models. On the field photographs the same models score between 27\% and 82\%.
+Every model on every backbone reached 99.8--100\% accuracy on studio photographs and at least 98.5\% under any rotation (\cref{tab:main}), so the studio benchmark
+cannot separate the models. On the field photographs the same models scored between 27\% and 82\%.
 
 \begin{table*}[t]
 \centering
@@ -21,11 +21,11 @@ only, mask pooling on ConvNeXt-T and DINOv2.}
 \resizebox{\textwidth}{!}{\input{figures/tab_main.tex}}
 \end{table*}
 
-\subsection{What helps on field photographs}
+\subsection{What helped on field photographs}
 \label{sec:decomp}
-A plain ConvNeXt-T reaches 33.6\% on raw field photographs; the models with a token head (strip pooling, slab-only,
-\SVA{}) reach 45.7--47.4\% (\cref{fig:crossdomain}). Each beats plain in all 25 runs, by
-12--14 points on raw and about 7 on masked photographs (Holm $p<0.001$; \cref{tab:contrasts}). The ladder splits this gain into parts.
+On raw field photographs, plain ConvNeXt-T reached 33.6\% and the models with a token head (strip pooling, slab-only,
+\SVA{}) reached 45.7--47.4\% (\cref{fig:crossdomain}). Each of them beat plain in all 25 runs, by
+12--14 points on raw and about 7 on masked photographs (Holm $p<0.001$; \cref{tab:contrasts}). The intermediate models split this gain into parts.
 
 \begin{figure*}[t]
 \centering
@@ -47,20 +47,19 @@ within $\pm3$ points (two one-sided tests, $p<0.05$).}
 \resizebox{\linewidth}{!}{\input{figures/tab_contrasts.tex}}
 \end{table}
 
-\paragraph{Mid-level features.} The extra branch without any mask adds $3.5$ points on raw photographs (22/25, not significant) and
+\paragraph{Mid-level features.} The extra branch without any mask added $3.5$ points on raw photographs (22/25, not significant) and
 $4.4$ on masked ones (25/25, Holm $p<0.001$).
 
-\paragraph{Leaf location.} Averaging the same branch over the leaf adds a further $4.0$
-points on raw photographs (25/25, Holm $p=0.001$) but only $1.3$ on masked ones (not significant). Knowing where the leaf is thus helps mainly by discounting the background, at least for models
+\paragraph{Leaf location.} Averaging the same branch over the leaf added a further $4.0$
+points on raw photographs (25/25, Holm $p=0.001$) but only $1.3$ on masked ones (not significant). Knowing where the leaf is therefore helps mainly by discounting the background, at least for models
 trained on white backgrounds.
 
-\paragraph{Token head.} Replacing the average over the leaf by a small transformer over tokens adds
-another $5.7$ points for strip pooling (25/25, Holm $p=0.002$) and $4.6$ for slab-only (24/25, Holm $p=0.005$). For \SVA{} the
-gain is $6.2$ (23/25) but varies more and is not significant (Holm $p=0.11$). On masked photographs this step adds only 1.2--1.6 points (not significant).
+\paragraph{Token head.} Replacing the average over the leaf by a small transformer over tokens added
+another $5.7$ points for strip pooling (25/25, Holm $p=0.002$) and $4.6$ for slab-only (24/25, Holm $p=0.005$). \SVA{} gained more ($6.2$ points, 23/25), but this gain varied more between runs and was not significant (Holm $p=0.11$). On masked photographs this step added only 1.2--1.6 points (not significant).
 
-\paragraph{Deeper head or local pooling.} Both probably contribute, but we cannot prove either (\cref{tab:control}). The leaf-token control is $3.4$ points above mask pooling ([$-0.1$, $+7.0$], 22/25), and
-strip pooling is $2.3$ points above the control ([$-0.1$, $+4.7$], 24/25; Holm $p=0.23$ each). The three seeds planned first had put
-more of the gain on the deeper head ($+4.8$ and $+1.8$; \cref{tab:control3}).
+\paragraph{Deeper head or local pooling.} Both probably contribute, but we could not establish either (\cref{tab:control}). The leaf-token control scored $3.4$ points above mask pooling ([$-0.1$, $+7.0$], 22/25), and
+strip pooling scored $2.3$ points above the control ([$-0.1$, $+4.7$], 24/25; Holm $p=0.23$ each). In the three seeds planned first, more of the gain had fallen
+on the deeper head ($+4.8$ and $+1.8$; \cref{tab:control3}).
 
 \begin{table}[t]
 \centering
@@ -71,23 +70,23 @@ more of the gain on the deeper head ($+4.8$ and $+1.8$; \cref{tab:control3}).
 \resizebox{\linewidth}{!}{\input{figures/tab_contrasts_control_all.tex}}
 \end{table}
 
-\paragraph{Measured geometry.} The measurements add little if anything. Fused globally, they are equivalent to plain within $\pm3$ points ($-0.1$, 13/25). Attached to slab tokens, they give $+0.5$ over strip
-pooling (12/25) and $+1.7$ over slab-only (16/25); neither is significant, but the intervals do not exclude benefits of up to 5--7 points.
+\paragraph{Measured geometry.} The measurements added little if anything. Fused globally, they were equivalent to plain within $\pm3$ points ($-0.1$, 13/25). Attached to slab tokens, they gave $+0.5$ over strip
+pooling (12/25) and $+1.7$ over slab-only (16/25). Neither difference is significant, but the intervals do not exclude benefits of up to 5--7 points.
 
 \subsection{Robustness and errors}
 \label{sec:errors}
-The gains over plain and the leaf-location effect hold with species or seeds as the unit of analysis, without the two species whose field leaves look different, and whichever species is left out
-(\cref{tab:robust}). Counting the excluded photographs as errors, scoring over all 30 species, or using balanced accuracy or macro-F1 does not change the order of the main steps (\cref{app:further}).
-The background explains only part of the gain: strip pooling still beats plain by $7.2$ points when it is whitened.
+The gains over plain and the leaf-location effect held with species or seeds as the unit of analysis, without the two species whose field leaves look different, and whichever species was left out
+(\cref{tab:robust}). The order of the main steps also stayed the same when we counted the excluded photographs as errors, scored over all 30 species, or used balanced accuracy or macro-F1 (\cref{app:further}).
+Even with the background whitened, strip pooling still beat plain by $7.2$ points, so the background explains only part of the gain.
 
-Gains are uneven across species: strip pooling changes single species by $-7$ to $+43$ points, and three species supply 42\% of its total gain (\cref{tab:fieldspecies}). A few confusions dominate and survive the
-better head: plain assigns 77\% of the \textit{Jasminum} photographs to \textit{Piper betle}, and strip pooling still 66\% (\cref{fig:confusion}).
+Species differed widely in how much they gained. Strip pooling changed the accuracy of single species by $-7$ to $+43$ points, and three species supplied 42\% of its total gain (\cref{tab:fieldspecies}). A few confusions dominate the errors and persist with the
+better head. Plain assigned 77\% of the \textit{Jasminum} photographs to \textit{Piper betle}, and strip pooling still assigned 66\% (\cref{fig:confusion}).
 
 \subsection{Augmentation and other methods}
 \label{sec:norot}
 \label{sec:strongaug}
-Strong augmentation raises plain by more than any single step of the ladder, from 33.5\% to 42.0\% on raw photographs (\cref{tab:strongaug}). Augmentation and architecture add up: with strong augmentation, patch pooling gives $+5.7$ [$+2.0$, $+9.4$] over
-plain (15/15), the leaf mask a further $+2.4$ [$-0.3$, $+5.0$] (13/15), and strip pooling another $+3.3$ [$+0.8$, $+5.8$] (15/15), reaching 53.4\%. \SVA{} reaches 55.2\%, not distinguishable from strip pooling.
+Strong augmentation raised plain from 33.5\% to 42.0\% on raw photographs, more than any single step between the matched models (\cref{tab:strongaug}). The model changes still helped on top of it: patch pooling added $+5.7$ [$+2.0$, $+9.4$] over
+plain (15/15), the leaf mask a further $+2.4$ [$-0.3$, $+5.0$] (13/15), and strip pooling another $+3.3$ [$+0.8$, $+5.8$] (15/15), reaching 53.4\%. \SVA{} reached 55.2\%, which is not distinguishable from strip pooling.
 
 \begin{table}[t]
 \centering
@@ -98,11 +97,10 @@ plain (15/15), the leaf mask a further $+2.4$ [$-0.3$, $+5.0$] (13/15), and stri
 \input{figures/tab_strongaug.tex}
 \end{table}
 
-MixStyle, with its default settings, raises plain by $5.7$ points [$+4.1$, $+7.4$] (15/15), to 39.3\%. Strip pooling trained with it reaches 50.3\%, still $11.1$ points [$+7.2$, $+15.0$] above plain with MixStyle (15/15). MixStyle thus
-helps, but does not replace the token head.
+MixStyle, used with its default settings, raised plain by $5.7$ points [$+4.1$, $+7.4$] (15/15), to 39.3\%. Strip pooling trained with MixStyle reached 50.3\%, still $11.1$ points [$+7.2$, $+15.0$] above plain with MixStyle (15/15). MixStyle thus helped but did not replace the token head.
 
-The gain of strip pooling over plain also remains without rotation augmentation, at half and twice the learning rate, and without the vein loss (\cref{app:further}). A DeepHerb-style classifier on frozen features is 98.4\% accurate
-on studio images and 13.0\% on raw field photographs (\cref{tab:frozen}); this is our implementation, trained on another dataset than the original, so it says how that kind of pipeline transfers, not how the published system would.
+Strip pooling also kept its gain over plain without rotation augmentation, at half and twice the learning rate, and without the vein loss (\cref{app:further}). A DeepHerb-style classifier on frozen features was 98.4\% accurate
+on studio images and 13.0\% on raw field photographs (\cref{tab:frozen}). This is our own implementation, trained on another dataset than the original, so it shows how that kind of pipeline transfers and does not assess the published system.
 
 \begin{table}[t]
 \centering
@@ -113,24 +111,26 @@ zero-shot studio accuracy is over all de-duplicated studio images.}
 \input{figures/tab_frozen.tex}
 \end{table}
 
-\subsection{The choice of backbone matters most}
-On EfficientNet-B0 the models beyond plain gain only 1.5--3 points on raw photographs (\SVA{} $+3.0$ [$-2.6$, $+8.6$], 11/15) and nothing on masked ones. On ViT-S strip pooling and slab-only may help
-(slab-only $+4.3$ [$-0.5$, $+9.2$]; strip pooling $+2.3$ [$0.0$, $+4.5$]), but \SVA{} does not; on DINOv2 strip pooling is neutral and mask pooling does not help (one seed each). Plain ViT-S/16, pre-trained on ImageNet-21k and similar in size to ConvNeXt-T, already reaches 60.4\% on raw photographs, above
+\subsection{The choice of backbone mattered most}
+On EfficientNet-B0 the models beyond plain gained only 1.5--3 points on raw photographs (\SVA{} $+3.0$ [$-2.6$, $+8.6$], 11/15) and nothing on masked ones. On ViT-S, slab-only ($+4.3$ [$-0.5$, $+9.2$]) and strip pooling ($+2.3$ [$0.0$, $+4.5$]) may help, but
+\SVA{} did not. Strip pooling was neutral on DINOv2, where mask pooling did not help either (one seed for both transformers). Plain ViT-S/16, which was pre-trained on ImageNet-21k and is similar in size to ConvNeXt-T, already reached 60.4\% on raw photographs, above
 every ConvNeXt-T model, including those with strong augmentation.
 
-BioCLIP~2 reaches 81.4\% on raw photographs without any module, 34 points above the best ConvNeXt-T with the same augmentation, and all variants lie within 0.5 points of each
-other. Most of this needs no training on our data: choosing the species by name alone, it reaches 79.0\%. Its 214M training images~\citep{gu2026bioclip2} do not come from the sources of our field sets, but we did not search
+BioCLIP~2 reached 81.4\% on raw photographs without any module, 34 points above the best ConvNeXt-T with the same augmentation, and all its variants lie within 0.5 points of each
+other. Most of this accuracy needs no training on our data, since the model reached 79.0\% by choosing the species by name alone. Its 214M training images~\citep{gu2026bioclip2} do not come from the sources of our field sets, but we did not search
 them for copies, so an overlap cannot be excluded. The backbones also differ in size, resolution, training schedule and pre-training data, so this comparison does not isolate the value of biological pre-training.
-For the three transformer backbones, masked photographs are 4--23 points \emph{harder} than raw ones, so we treat raw photographs as the primary test.
+For the three transformer backbones, masked photographs were 4--23 points \emph{harder} than raw ones, which is why we treat raw photographs as the primary test.
 
 \subsection{A pre-registered replication on LeafSnap30}
 \label{sec:leafsnap}
-Before training any model on it, we wrote down four predictions for LeafSnap30~\citep{leafsnap30,kumar2012leafsnap}: 30 North-American tree species, 5{,}320 laboratory photographs of pressed leaves for training and
-2{,}075 phone photographs for testing (2{,}072 usable). They are in \texttt{paper/preregistration\_leafsnap.md}, commit \texttt{90c47b7} of our public repository, 25 October 2026, a weaker
-guarantee than an independent registry. The field photographs show one leaf on plain paper, with little clutter. We trained five of the models (ConvNeXt-T, 5 folds $\times$ 2 seeds) and report 30-way accuracy; the setup and two
-changes made after registration but before training are described in \cref{app:leafsnap}.
+We repeated the main comparison on LeafSnap30~\citep{leafsnap30,kumar2012leafsnap}, which covers 30 North-American tree species. It has 5{,}320 laboratory photographs of pressed leaves for training and
+2{,}075 phone photographs for testing (2{,}072 usable), each showing one leaf on plain paper with little clutter. Before training any model on it, we wrote down four predictions. They are in \texttt{paper/preregistration\_leafsnap.md}, commit \texttt{90c47b7} of our public repository, 25 October 2026, which is a weaker
+guarantee than an independent registry. We trained five of the models (ConvNeXt-T, 5 folds $\times$ 2 seeds) and report 30-way accuracy. \Cref{app:leafsnap} describes the setup and two
+changes made after registration but before training.
 
-All models reach 99.3--99.4\% on laboratory photographs. On raw field photographs, plain reaches 45.9\%, patch and mask pooling 47.4\% and 47.6\%, strip pooling 50.1\% and \SVA{} 49.5\% (\cref{tab:leafsnap}). \begin{table}[t]
+All models reached 99.3--99.4\% on laboratory photographs. On raw field photographs, plain reached 45.9\%, patch and mask pooling 47.4\% and 47.6\%, strip pooling 50.1\% and \SVA{} 49.5\% (\cref{tab:leafsnap}). Judged by the criteria as registered, the four predictions fared as follows.
+
+\begin{table}[t]
 \centering
 \caption{Pre-registered contrasts on LeafSnap30 field photographs (ConvNeXt-T, 10 matched runs,
 30-way accuracy). Columns as in \cref{tab:contrasts}; one Holm family.}
@@ -139,18 +139,16 @@ All models reach 99.3--99.4\% on laboratory photographs. On raw field photograph
 \resizebox{\linewidth}{!}{\input{figures/tab_contrasts_leafsnap.tex}}
 \end{table}
 
-Judged by the criteria as registered:
 \begin{enumerate}
-\item \emph{Strip pooling and \SVA{} beat plain, significantly after correction}: half confirmed. Strip pooling gains $4.1$ points (10/10, Holm $p=0.006$); \SVA{} gains $3.6$ (9/10), which is not significant.
-\item \emph{The leaf-location effect is smaller than the 4.4 points then measured on DIMPSAR} (4.0 in the final runs): confirmed ($+0.1$ [$-1.8$, $+2.0$]).
-\item \emph{Strip minus mask pooling is positive}: confirmed as registered, which required only the sign ($+2.5$, 9/10); it is not significant (Holm $p=0.63$), so we do not count it as evidence for local pooling.
-\item \emph{\SVA{} minus strip pooling lies within $\pm3$ points}: confirmed ($-0.6$; equivalence test $p=0.046$).
+\item \emph{Strip pooling and \SVA{} beat plain, significantly after correction.} Half confirmed: strip pooling gained $4.1$ points (10/10, Holm $p=0.006$), whereas \SVA{} gained $3.6$ (9/10), which is not significant.
+\item \emph{The leaf-location effect is smaller than the 4.4 points then measured on DIMPSAR} (4.0 in the final runs). Confirmed ($+0.1$ [$-1.8$, $+2.0$]).
+\item \emph{Strip minus mask pooling is positive.} Confirmed as registered, which required only the sign ($+2.5$, 9/10). The difference is not significant (Holm $p=0.63$), so we do not count it as evidence for local pooling.
+\item \emph{\SVA{} minus strip pooling lies within $\pm3$ points.} Confirmed ($-0.6$; equivalence test $p=0.046$).
 \end{enumerate}
 
-After all runs we found that 360 of the 2{,}075 field files repeat another file and that 66 photographs are filed under two species. On the corrected set, the 1{,}647 distinct photographs without contradictory labels, strip pooling
-beats plain by $5.8$ points (10/10, Holm $p<0.001$) and \SVA{} by $4.9$ (10/10, Holm $p=0.069$); the equivalence of \SVA{} and strip pooling is no longer shown ($p=0.087$; \cref{tab:leafsnap_clean}).
+After all runs were complete, we found that 360 of the 2{,}075 field files repeat another file and that 66 photographs are filed under two species. We therefore repeated the analysis on a corrected set, the 1{,}647 distinct photographs without contradictory labels. There, strip pooling
+beat plain by $5.8$ points (10/10, Holm $p<0.001$) and \SVA{} by $4.9$ (10/10, Holm $p=0.069$), but \SVA{} and strip pooling were no longer shown to be equivalent ($p=0.087$; \cref{tab:leafsnap_clean}).
 
-Further analyses were not pre-registered (\cref{app:leafsnap}). With five seeds on the corrected set, strip pooling beats plain by $6.8$ points [$+4.7$, $+9.0$] and beats mask pooling by $3.8$ [$+1.4$, $+6.3$] (Holm $p=0.025$; not significant on all photographs, $p=0.21$).
-On all photographs, the leaf-token control shows no gain from the deeper head ($+0.5$ [$-1.9$, $+3.0$]) and $+2.8$ [$+0.2$, $+5.3$] from local pooling (22/25, Holm $p=0.15$). BioCLIP~2 reaches 77.7\% on the corrected
+The remaining analyses were not pre-registered (\cref{app:leafsnap}). With five seeds on the corrected set, strip pooling beat plain by $6.8$ points [$+4.7$, $+9.0$] and beat mask pooling by $3.8$ [$+1.4$, $+6.3$] (Holm $p=0.025$; not significant on all photographs, $p=0.21$).
+On all photographs, the leaf-token control showed no gain from the deeper head ($+0.5$ [$-1.9$, $+3.0$]) and $+2.8$ [$+0.2$, $+5.3$] from local pooling (22/25, Holm $p=0.15$). BioCLIP~2 reached 77.7\% on the corrected
 photographs, 23 points above the best ConvNeXt-T model.
-

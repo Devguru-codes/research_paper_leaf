@@ -1,22 +1,22 @@
 \section{Experimental setup}
 \label{sec:experiments}
 
-\paragraph{Training.} We use ConvNeXt-T~\citep{liu2022convnext} for the main study and EfficientNet-B0~\citep{tan2019efficientnet}, ViT-S/16~\citep{dosovitskiy2021vit,steiner2022augreg}, DINOv2
-ViT-S/14~\citep{oquab2024dinov2} and the BioCLIP~2 ViT-L/14 image encoder~\citep{gu2026bioclip2} for comparison. All models of a backbone share one recipe, fixed before the main study and not tuned per
-model (\cref{app:protocol}). Standard augmentation uses rotation, scaling, shifts, flips and mild colour jitter. ConvNeXt-T models are trained with 5 folds $\times$ 5 seeds
-(25 runs each), EfficientNet-B0 with 3 seeds and the others with one. Further ConvNeXt-T runs test \emph{strong augmentation} (random backgrounds, blur and noise), MixStyle~\citep{zhou2021mixstyle}, training without
-rotation, other learning rates and training without the vein loss. Three baselines use frozen features: a DeepHerb-style classifier (Xception features with an
-SVM~\citep{roopashree2021deepherb}), BioCLIP~2 features with a linear classifier, and BioCLIP~2 zero-shot, i.e.\ choosing the species name that matches the image best. Robustness to image corruptions (MedLeaf-C) and reliance on
-shape are tested on studio images (\cref{app:corr,app:protocol}).
+\paragraph{Training.} The main study uses ConvNeXt-T~\citep{liu2022convnext}. For comparison we also trained EfficientNet-B0~\citep{tan2019efficientnet}, ViT-S/16~\citep{dosovitskiy2021vit,steiner2022augreg}, DINOv2
+ViT-S/14~\citep{oquab2024dinov2} and the image encoder of BioCLIP~2 (ViT-L/14)~\citep{gu2026bioclip2}. All models of a backbone share one recipe, which was fixed before the main study and not tuned per
+model (\cref{app:protocol}). Standard augmentation consists of rotation, scaling, shifts, flips and mild colour jitter. We trained ConvNeXt-T models with 5 folds $\times$ 5 seeds
+(25 runs each), EfficientNet-B0 with 3 seeds and the other backbones with one. Further ConvNeXt-T runs tested \emph{strong augmentation} (random backgrounds, blur and noise), MixStyle~\citep{zhou2021mixstyle}, training without
+rotation, other learning rates and training without the vein loss.
 
-\paragraph{Outcome and statistics.} The primary outcome is accuracy on raw DIMPSAR photographs over the 20 species that can occur; masked photographs are secondary. Each contrast is the mean difference over
+Three baselines use frozen features: a DeepHerb-style classifier (Xception features with an
+SVM~\citep{roopashree2021deepherb}), BioCLIP~2 features with a linear classifier, and zero-shot BioCLIP~2, which chooses the species name that matches the image best. We tested robustness to image corruptions (MedLeaf-C) and reliance on
+shape on studio images (\cref{app:corr,app:protocol}).
+
+\paragraph{Outcome and statistics.} The primary outcome is accuracy on raw DIMPSAR photographs over the 20 species that can occur; accuracy on masked photographs is secondary. Each contrast is the mean difference over
 matched runs (same fold and seed) in percentage points of accuracy, with a 95\% interval from the Nadeau--Bengio corrected resampled $t$-test~\citep{nadeau2003inference}. That correction was derived for
-cross-validation test folds, whereas our field photographs are one fixed set, so we add a bootstrap over runs and species, intervals over species and over seeds, and leave-one-species-out checks
-(\cref{tab:robust}). $p$-values are Holm-corrected~\citep{holm1979simple} within each family of contrasts, and we call a difference significant only if the corrected $p<0.05$. The intervals are not
-adjusted for multiple tests, and comparisons outside these families (augmentation, MixStyle, backbones) are uncorrected. For measured geometry we also test
+cross-validation test folds, whereas our field photographs are one fixed set. We therefore added a bootstrap over runs and species, intervals over species and over seeds, and leave-one-species-out checks
+(\cref{tab:robust}). We applied the Holm correction~\citep{holm1979simple} to the $p$-values within each family of contrasts and call a difference significant only if the corrected $p<0.05$. The intervals are not
+adjusted for multiple tests, and comparisons outside these families (augmentation, MixStyle, backbones) are uncorrected. For measured geometry we also tested
 equivalence within $\pm3$ points, a margin set by convention.
 
-\paragraph{What was planned.} The DIMPSAR results are exploratory. Pilot runs had already been scored on its photographs; the \SVA{} measurements that did best there (area and boundary length) were kept, and strip pooling
-and slab-only were added after the first pilot. This selection favours \SVA{}, which makes its lack of a benefit the safer conclusion. The \emph{planned} family (12 tests) was fixed after the pilots and before the main
-runs. The \emph{post-hoc} family (10 tests) uses the patch- and mask-pooling controls, added after a first analysis. The \emph{control} family (4 tests) uses the leaf-token control, added last; it was extended from three to five
-seeds after its first result was known, and we report both. The LeafSnap30 replication was pre-registered (\cref{sec:leafsnap}).
+\paragraph{What was planned.} The DIMPSAR results are exploratory, because pilot runs had already been scored on its photographs. Strip pooling and slab-only were added after the first pilot, and we kept the \SVA{} measurements that did best on these photographs (area and boundary length). Such selection favours \SVA{}, which makes its lack of a benefit the safer conclusion. We tested three families of contrasts. The \emph{planned} family (12 tests) was fixed after the pilots and before the main runs. After a first analysis we added the patch- and mask-pooling controls, which form the
+\emph{post-hoc} family (10 tests). Last came the leaf-token control with its own \emph{control} family (4 tests). We extended it from three to five seeds after its first result was known and report both versions. The LeafSnap30 replication was pre-registered (\cref{sec:leafsnap}).

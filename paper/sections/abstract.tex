@@ -1,17 +1,13 @@
 \begin{abstract}
-Models that identify plants must work outside the studio. Medicinal-leaf classifiers report near-perfect studio accuracy, but are
-rarely tested elsewhere. We train on the 30-species Medicinal Leaf Dataset and test on 2{,}000 smartphone photographs of
-picked leaves from 20 shared species (DIMPSAR). Models exceed 99\% on studio images, yet a standard
-network (ConvNeXt-T) falls to 33.6\% on these. In an exploratory study we compare matched models that differ
-in one or two ingredients (5 folds $\times$ 5 seeds). Averaging features over the
-leaf, not the whole image, adds 4.0 points, and a small transformer (token head) on strips of the leaf a further 5.7. A control of the same size
-suggests that much of this comes from depth, but neither depth nor the strips are significant alone. Measuring leaf geometry
-with a new module brings no detectable benefit. Token-head ConvNeXt-T models gain 12--14 points over plain, and strip pooling keeps its lead
-under strong augmentation and MixStyle. In a pre-registered replication on LeafSnap30, strip pooling again beats
-plain ConvNeXt-T ($+4.1$ points; $+5.8$ in a later analysis without duplicated test photographs), but not significantly mask pooling; the leaf mask
-matters less, as predicted. The gains are small or uncertain on other backbones. Plain ViT-S reaches 60.4\%, and the biology foundation
-model BioCLIP~2 79\% without training on our leaves. Studio accuracy is thus no guide to field accuracy, and the choice of pre-trained model matters more than
-the pooling design.
+Medicinal-leaf classifiers report near-perfect accuracy on studio photographs but are rarely tested elsewhere. We trained models on the
+Medicinal Leaf Dataset (30 species) and tested them on 2{,}000 smartphone photographs of picked leaves from 20 of these species (DIMPSAR). All fine-tuned models
+exceeded 99\% on studio images, yet a standard network (ConvNeXt-T) reached only 33.6\% on the phone photographs. In an exploratory study (5 folds $\times$ 5 seeds) we compared
+matched models that differ in one or two components. Averaging features over the leaf instead of the whole image
+added 4.0 points, and a small transformer on strips of the leaf (strip pooling) a further 5.7. A control of the same size suggests that much of this comes from depth, although neither depth nor the strips were significant alone.
+Models with such a token head gained 12--14 points overall. Measuring leaf geometry
+brought no detectable benefit. Strip pooling kept its lead under strong augmentation and MixStyle. In a pre-registered replication on LeafSnap30 it again beat
+the plain network ($+4.1$ points; $+5.8$ in a later analysis without duplicated test photographs), but was not significantly better than averaging over the leaf, which
+mattered less there, as predicted. Gains were small or uncertain on other backbones. Plain ViT-S reached 60.4\%, and the biology foundation model BioCLIP~2 79\% without training on our leaves. Studio accuracy is thus no guide to field accuracy, and the choice of pre-trained model mattered more than the pooling design.
 \end{abstract}
 
 \noindent\textbf{Keywords:} medicinal plants; leaf identification; domain shift; smartphone photographs; attention pooling;
