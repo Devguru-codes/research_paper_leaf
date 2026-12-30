@@ -1,14 +1,13 @@
 \section{Introduction}
 \label{sec:intro}
 
-Medicinal plants are often identified from their leaves, and errors are not equally
-costly: confusing two culinary herbs is harmless, but confusing a remedy with a toxic look-alike, such
-as \textit{Nerium oleander}, whose ingestion can be fatal~\citep{farkhondeh2020oleander}, can be dangerous.
-Deep networks report 98.9--99.1\% accuracy on the benchmark we study~\citep{ffncacnn2025,hajam2023ensemble}
-and 97.5\% on a related 40-species collection~\citep{roopashree2021deepherb}. Those numbers, however, are obtained
+Models that identify plants from photographs can support ecological surveys and the safe use of medicinal plants, but only if they work where the
+photographs are taken; the mismatch between training images and field conditions is a main open problem of the area~\citep{waldchen2018trends,waldchen2018ml}. Errors can also be costly:
+a remedy may be confused with a toxic look-alike such as \textit{Nerium oleander}, whose ingestion can be fatal~\citep{farkhondeh2020oleander}.
+Deep networks report 98.9--99.1\% accuracy on the medicinal-leaf benchmark we study~\citep{ffncacnn2025,hajam2023ensemble}
+and 97.5\% on a related 40-species collection~\citep{roopashree2021deepherb}. Those numbers are obtained
 on single leaves photographed on white backgrounds, typically with random image-level splits. They say little
-about photographs of the same species taken with a phone against soil, tiles or cloth, which is closer to
-how such a classifier would be used (\cref{fig:examples}).
+about phone photographs of the same species against soil, tiles or cloth (\cref{fig:examples}).
 
 \begin{figure*}[t]
 \centering
@@ -20,30 +19,31 @@ same crops with the background whitened. Column 4: a species whose phone photogr
 \label{fig:examples}
 \end{figure*}
 
+The gap is well documented for plant disease: a model trained on laboratory images fell from 99.4\% to about 31\% on images taken under other
+conditions~\citep{mohanty2016plantvillage}, and backgrounds alone give much of the label away~\citep{noyan2022plantvillagebias,barbedo2018factors}. For species, Leafsnap
+and PlantCLEF pair laboratory or herbarium images with field photographs~\citep{kumar2012leafsnap,goeau2020plantclef,goeau2021plantclef}, and the effect of how a leaf is photographed has been
+measured directly~\citep{rzanny2017acquiring}. Closest to our data, Herbify merges the phone photographs we use with a studio dataset before splitting~\citep{sheth2025herbify}; this does not
+measure transfer from one source to the other. We found no study that trains on the Medicinal Leaf Dataset and tests on photographs taken outside the studio.
+
 What would make a classifier transfer better? Standard networks average their features over the whole image and
 have no built-in notion of where the leaf is. Botanists, in contrast, describe a leaf by characters measured \emph{at particular
 places}: how wide the blade is along its length, how ragged its margin is, how its veins branch. A natural hypothesis is
-that models which know where the leaf is, look at its parts separately and measure their geometry should transfer better. Recent work fuses topological and morphological
+that models which know where the leaf is, look at its parts separately and measure their geometry should transfer better. Each idea has support. Masking the background helped on
+unfamiliar backgrounds~\citep{aniraj2023masking}, although for plant disease its apparent gain disappeared after a leakage audit~\citep{reyesortiz2026masked}. Strip
+pooling summarises an image by rows and columns~\citep{hou2020strip}. Recent work fuses topological and morphological
 summaries with deep features~\citep{phgnet2023,tdavit2026,gu2026multifiltration,blaser2026encoding},
-but without controls that would tell whether the geometry itself is what helps.
+but without controls that would tell whether the geometry itself is what helps. The alternatives are general domain-generalisation
+methods such as MixStyle~\citep{zhou2021mixstyle}, few of which beat careful standard training~\citep{gulrajani2020search}, and models
+pre-trained on many organisms, such as BioCLIP~2~\citep{stevens2024bioclip,gu2026bioclip2}.
 
-We test this hypothesis with a ladder of matched models that share backbone, data and training and extend each other step by
-step (\cref{fig:models}): from a plain classifier, to one that knows where the leaf is, to one that looks at parts of the leaf, to one that also
-measures them. A control of identical size separates the effect of looking at parts from that of a deeper network.
-
-The study gives three answers for the ImageNet network ConvNeXt-T. Knowing where the leaf is helps when the background is
-visible. A small transformer head on the leaf helps further, but much of this gain does not need separate leaf parts. Measured
-geometry adds nothing we can detect. None of these steps matters for BioCLIP~2, a foundation model for biology, which transfers far better on its own.
-
-\paragraph{Contributions.}
+We test the hypothesis with a ladder of matched models that share backbone, data and training and add one or two ingredients at a time. Our contributions are:
 \begin{enumerate}
-\item \textbf{A controlled study of studio-to-phone transfer} for medicinal leaves on five backbones, with up
-  to 5 folds $\times$ 5 seeds, correction for multiple tests, and checks across seeds, species and photographs. It separates the effects of
-  mid-level features, leaf location, a deeper head, local pooling and measured geometry, compares them with strong augmentation and a published
-  domain-generalisation method, and includes a pre-registered replication on a second pair of datasets.
+\item \textbf{A controlled study of studio-to-phone transfer} on five backbones, with up
+  to 5 folds $\times$ 5 seeds and correction for multiple tests. It separates the effects of
+  mid-level features, leaf location, a deeper head, local pooling and measured geometry, compares them with strong augmentation and MixStyle, and includes a pre-registered
+  replication on a second pair of datasets.
 \item \textbf{A leakage-audited protocol and test sets}: groups of duplicated and re-shot studio leaves, a mapping of 20
-  DIMPSAR species to the Medicinal Leaf Dataset, a list of duplicated and contradictorily
-  labelled phone photographs in LeafSnap30, and probes for corruption, shape bias and topology.
+  DIMPSAR species to the Medicinal Leaf Dataset, and a list of duplicated and contradictorily labelled phone photographs in LeafSnap30.
 \item \textbf{A negative result on measured geometry}: \emph{sweep-valuation attention} (\SVA{}), a module that attaches local area and
   boundary-length measurements to image tokens, does not detectably improve transfer over the same tokens without measurements.
 \end{enumerate}

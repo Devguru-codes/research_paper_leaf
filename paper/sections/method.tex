@@ -3,30 +3,20 @@
 
 \subsection{A ladder of matched models}
 \label{sec:controls}
-We compare seven models and one control (\cref{fig:models}; terms in \cref{tab:terms}). They share the backbone, a light vein head on early
-backbone features with its auxiliary loss, the training recipe and, where applicable, the token width
-(192) and transformer depth (2). All but the first concatenate the output of an extra branch with the backbone's global feature
-before the linear classifier. The vein loss is part of every model, including the plain one; removing it does not change
-the gain of strip pooling (\cref{sec:norot}).
+We compare seven models and one control (\cref{fig:models}; terms in \cref{tab:terms}). They share the backbone, the training recipe and a light auxiliary head that predicts
+veins; removing its loss does not change the gain of strip pooling (\cref{sec:norot}). All but the first concatenate the output of an extra branch with the backbone's global feature before the linear classifier.
+A \emph{token} is a feature vector that summarises one or more image patches.
 \begin{enumerate}
- \item \textbf{plain}: backbone global feature only, i.e.\ top-stage features averaged over the whole
-   image, background included;
- \item \textbf{patch pooling}: adds a branch on the mid-level (stage-3) features of the image patches, an MLP per patch
-   averaged over the whole image; the extra features and capacity that models 3--6 and 8 share,
-   without any mask;
- \item \textbf{mask pooling}: the same branch averaged over the leaf mask only; the model knows
-   \emph{where} the leaf is but pools it as a whole;
- \item \textbf{strip pooling}, after~\citep{hou2020strip}: one token per row and per column of the patch grid, each the average of the leaf patches
-   in it, followed by a two-layer transformer with learned positions;
- \item \textbf{slab-only}: \SVA{} (\cref{sec:sva}) without measurements; each token attends to the
-   patches of one slab of the leaf;
+ \item \textbf{plain}: the backbone's global feature only (for the CNNs the average over the whole image, background included; for the transformers the class token);
+ \item \textbf{patch pooling}: adds patch features averaged over the whole image (mid-level stride-16 features for the CNNs, final patch tokens for the transformers); the extra capacity that models 3--6 and 8 share, without any mask;
+ \item \textbf{mask pooling}: the same branch averaged over the leaf mask only; the model knows \emph{where} the leaf is but pools it as a whole;
+ \item \textbf{strip pooling}, after \citet{hou2020strip}: one token per row and per column of the patch grid, each the average of the leaf patches
+   in it, followed by a two-layer transformer (width 192, four heads);
+ \item \textbf{slab-only}: \SVA{} (\cref{sec:sva}) without measurements; each token attends to one slab, a band across the leaf;
  \item \textbf{\SVA{}}: slab tokens that also carry measured leaf geometry;
- \item \textbf{global fusion}: all of \SVA{}'s measurements passed through an MLP and appended to the plain model
-   (in the spirit of~\citep{phgnet2023,gu2026multifiltration}); the measurements without image tokens;
- \item \textbf{leaf tokens} (control): strip pooling in which every token holds the average of the \emph{whole} leaf instead of
-   its row or column. Token count, parameters and transformer are identical to strip pooling. All tokens
-   carry the same content and differ only in their position embedding, so this is a deeper head on the
-   leaf average, without local pooling.
+ \item \textbf{global fusion}: all of \SVA{}'s measurements appended to the plain model, without image tokens;
+ \item \textbf{leaf tokens} (control): strip pooling in which every token holds the average of the \emph{whole} leaf. Token count, parameters and transformer are identical to strip pooling,
+   so this is a deeper head without local pooling.
 \end{enumerate}
 
 \begin{figure*}[t]
@@ -38,42 +28,14 @@ image region.}
 \label{fig:models}
 \end{figure*}
 
-\begin{table}[t]
-\centering
-\caption{Terms used in this paper.}
-\label{tab:terms}
-\small
-\begin{tabular}{@{}p{0.2\linewidth}p{0.75\linewidth}@{}}
-\toprule
-Studio / field & Leaves photographed on a white background / with a phone elsewhere (picked leaves, not leaves on the plant) \\
-Raw / masked & Field photographs with the background kept / whitened with the predicted leaf mask \\
-Patch, token & A small square of the image as seen by the network; a feature vector that summarises one or more patches \\
-Token head & Tokens followed by a small transformer (models 4, 5, 6 and 8) \\
-Local pooling & Different tokens summarise different parts of the leaf (models 4--6, not 8) \\
-Strip, slab & A row or column of the image; a band across the leaf at right angles to a chosen direction \\
-Matched runs & Runs of two models with the same fold and seed; ``22/25'' means the first model was better in 22 of 25 \\
-Holm $p$ & $p$-value corrected for the number of tests in its family; we call a difference significant only if Holm $p<0.05$ \\
-Equivalent & Shown to lie within $\pm3$ points of zero by two one-sided tests \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Steps 2 and 3 add one ingredient each: \emph{mid-level features} (2 vs.\ 1) and \emph{leaf location} (3 vs.\ 2). Steps 4 to 6 add two at once: local pooling and
-a deeper head (0.9--1.1M more parameters than mask pooling). We call their joint effect the \emph{token head} (4, 5 or 6 vs.\ 3); the control
-splits it for strip pooling into \emph{deeper head} (8 vs.\ 3) and \emph{local
-pooling} (4 vs.\ 8). \emph{Measured geometry} is tested by 6 vs.\ 5, 6 vs.\ 4 and 7 vs.\ 1. Every model receives the
-same field crops, centred by our masker (\cref{sec:data}); models 3--8 additionally use the predicted
-mask inside the network. The masker is a second network that
-costs about as much as the classifier (\cref{app:cost}).
+Steps 2 and 3 add one ingredient each: \emph{mid-level features} (2 vs.\ 1) and \emph{leaf location} (3 vs.\ 2). Models 4 to 6 add local pooling and
+a deeper head together; we call their joint effect the \emph{token head} (4, 5 or 6 vs.\ 3). The control
+splits it for strip pooling into \emph{deeper head} (8 vs.\ 3) and \emph{local pooling} (4 vs.\ 8). \emph{Measured geometry} is tested by 6 vs.\ 5, 6 vs.\ 4 and 7 vs.\ 1. Every model receives the
+same field crops, centred by our masker; models 3--8 additionally use the predicted mask inside the network.
 
 \subsection{Sweep-valuation attention}
 \label{sec:sva}
-\SVA{} is our attempt to give a network explicit, local leaf geometry. Two maps are derived from the image: the \emph{blade} (the leaf mask) and a \emph{learned
-venation map}, predicted by the vein head, which is trained on the response of a multiscale ridge filter~\citep{sato1998ridge} and is not an observed vascular structure.
-The leaf is swept in $K{=}32$ directions, and each sweep is cut into $T{=}16$ soft slabs with the relaxation of
-DECT~\citep{roell2024dect}. For every slab, \SVA{} records how much area and boundary length of blade and veins it contains, and how much the
-sweep has passed so far. These numbers describe the local width and boundary complexity of the leaf; learned weights let the network discount
-pixels by appearance. Each slab yields one token whose query is built from its measurements and which attends only to the image patches of the same slab. The 512 tokens are
-mixed by a two-layer transformer and averaged. To the best of our knowledge, no prior work
-ties such measurements to attention over the slab in which they were taken (\cref{sec:related}). The equations, an example, the efficient
-computation and the ablations are given in \cref{app:sva,sec:abl}.
+\SVA{} is our attempt to give a network explicit, local leaf geometry. The leaf mask and a learned vein map, trained on the response of a ridge filter~\citep{sato1998ridge}, are
+swept in 32 directions, and each sweep is cut into 16 soft slabs~\citep{roell2024dect}. For every slab, \SVA{} records how much area and boundary length of blade and veins it contains and how much the
+sweep has passed so far. Each slab yields one token whose query is built from these measurements and which attends only to the image patches of the same slab. The 512 tokens are
+mixed by a two-layer transformer and averaged. Equations, ablations and the relation to earlier geometric descriptors are given in \cref{app:sva,sec:abl,app:related}.

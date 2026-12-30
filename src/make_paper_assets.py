@@ -30,7 +30,7 @@ def taxonomy_table(out: Path):
     rows = []
     for i, c in enumerate(CLASSES):
         o, f, g, s = TAXONOMY[c]
-        common = c[c.find("(") + 1:c.find(")")] if "(" in c else ""
+        common = c[c.find("(") + 1:c.find(")")] if "(" in c else g
         rows.append((o, f, s, common, int(n.get(i, 0))))
     rows.sort()
     lines = ["\\begin{tabular}{lllr}", "\\toprule", "Order / family & Species & Name & $n$ \\\\", "\\midrule"]
@@ -116,7 +116,7 @@ def examples_figure(out: Path):
     field = Path("results/kaggle/maskhead/dimpsar")
     med, snap = cache_root() / "img", Path("cache_leafsnap/img")
     cols = [("20_Betel_0003", "Piper betle"), ("10_Hibiscus_0010", "Hibiscus\nrosa-sinensis"), ("03_Neem_0050", "Azadirachta\nindica"),
-            ("26_Nerale_0005", "Syzygium cumini\n(leaves differ)"), ("22_Honge_0035", "Pongamia pinnata\n(mask fails)")]
+            ("26_Nerale_0005", "Syzygium\ncumini"), ("22_Honge_0035", "Pongamia\npinnata")]
     idx = pd.read_csv(cache_root() / "index.csv")
     rows = [[], [], []]
     for stem, _ in cols:
@@ -130,7 +130,7 @@ def examples_figure(out: Path):
     rows[0].append(snap / f"{li[(li.class_name == name) & li.keep].stem.iloc[0]}.jpg")
     rows[1].append(Path("cache_leafsnap_field/raw") / f"{fs}.jpg")
     rows[2].append(Path("cache_leafsnap_field/masked") / f"{fs}.jpg")
-    titles = [n for _, n in cols] + [name.replace("_", " ") + "\n(LeafSnap30)"]
+    titles = [n for _, n in cols] + [name.replace("_", "\n")]
     fig, ax = plt.subplots(3, 6, figsize=(6.5, 3.75))
     for i, lab in enumerate(["studio", "phone, raw", "phone, masked"]):
         for j, f in enumerate(rows[i]):
@@ -139,7 +139,7 @@ def examples_figure(out: Path):
             ax[i, j].imshow(cv2.cvtColor(cv2.resize(im, (300, 300), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2RGB))
             ax[i, j].set_xticks([]), ax[i, j].set_yticks([])
             if i == 0:
-                ax[i, j].set_title(titles[j], fontsize=6.5, style="italic")
+                ax[i, j].set_title(titles[j], fontsize=8, style="italic")
         ax[i, 0].set_ylabel(lab, fontsize=8.5)
     fig.tight_layout(pad=0.4)
     fig.savefig(out / "fig_examples.pdf", dpi=200)
@@ -165,7 +165,7 @@ def models_figure(out: Path, stem_class: str = "Ficus Religiosa (Peepal Tree)"):
               ("3 mask pooling", "whole leaf", [mask]), ("8 leaf tokens", "many tokens,\nall the whole leaf", [mask]),
               ("4 strip pooling", "a token per row\nand column", [row & mask, col & mask]),
               ("5 slab-only", "a token per slab\nof a sweep", [slab & mask]), ("6 SVA", "slab tokens plus\nmeasured geometry", [slab & mask])]
-    fig, ax = plt.subplots(1, 7, figsize=(6.5, 1.65))
+    fig, ax = plt.subplots(1, 7, figsize=(6.5, 1.75))
     for a, (title, sub, regions) in zip(ax, panels):
         a.imshow(img)
         for reg, c in zip(regions, ("#0072b2", "#d55e00")):
@@ -175,7 +175,7 @@ def models_figure(out: Path, stem_class: str = "Ficus Religiosa (Peepal Tree)"):
         if title.startswith(("5", "6")):
             a.contour(np.where(mask, h, np.nan), levels=np.arange(-105, 116, 22) + 5, colors="k", linewidths=0.4)
         a.set_title(title, fontsize=7.5)
-        a.set_xlabel(sub, fontsize=6.5)
+        a.set_xlabel(sub, fontsize=7)
         a.set_xticks([]), a.set_yticks([])
     fig.tight_layout(pad=0.3)
     fig.savefig(out / "fig_models.pdf", dpi=200)

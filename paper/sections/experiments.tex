@@ -1,92 +1,22 @@
 \section{Experimental setup}
 \label{sec:experiments}
 
-\paragraph{Backbones and training.} We use two ImageNet-1k CNNs (ConvNeXt-T~\citep{liu2022convnext} and
-EfficientNet-B0~\citep{tan2019efficientnet}), ViT-S/16~\citep{dosovitskiy2021vit} (AugReg~\citep{steiner2022augreg},
-ImageNet-21k$\to$1k), DINOv2 ViT-S/14~\citep{oquab2024dinov2} and the BioCLIP~2~\citep{gu2026bioclip2} ViT-L/14 visual tower (all
-but the last two blocks frozen). All models of a backbone share the recipe: AdamW (new modules lr
-$10^{-3}$, weight decay $0.05$), 2 warm-up epochs then cosine decay, batch 32, mixed precision, label
-smoothing $0.1$. The backbone lr is $10^{-4}$ for ConvNeXt-T, $2\times10^{-4}$ for EfficientNet-B0 and
-$5\times10^{-5}$ for ViT-S and $3\times10^{-5}$ for DINOv2, all trained 40 epochs at $384^2$; BioCLIP~2 uses lr $3\times10^{-5}$,
-20 epochs and $224^2$ input. The recipe was fixed before the main study and not tuned per model. Augmentation
-uses uniform rotation in $[-180^\circ,180^\circ]$, scale $[0.85,1.15]$, translation $\pm5\%$,
-horizontal flips and mild colour jitter, applied jointly to image, mask and vein pseudo-label. No
-early stopping or test-time augmentation is used. Runs use Kaggle T4 GPUs.
+\paragraph{Training.} We use ConvNeXt-T~\citep{liu2022convnext} for the main study and EfficientNet-B0~\citep{tan2019efficientnet}, ViT-S/16~\citep{dosovitskiy2021vit,steiner2022augreg}, DINOv2
+ViT-S/14~\citep{oquab2024dinov2} and the BioCLIP~2 ViT-L/14 image encoder~\citep{gu2026bioclip2} for comparison. All models of a backbone share one recipe, fixed before the main study and not tuned per
+model (\cref{app:protocol}). Standard augmentation uses rotation, scaling, shifts, flips and mild colour jitter. ConvNeXt-T models are trained with 5 folds $\times$ 5 seeds
+(25 runs each), EfficientNet-B0 with 3 seeds and the others with one. Further ConvNeXt-T runs test \emph{strong augmentation} (random backgrounds, blur and noise), MixStyle~\citep{zhou2021mixstyle}, training without
+rotation, other learning rates and training without the vein loss. Three baselines use frozen features: a DeepHerb-style classifier (Xception features with an
+SVM~\citep{roopashree2021deepherb}), BioCLIP~2 features with a linear classifier, and BioCLIP~2 zero-shot, i.e.\ choosing the species name that matches the image best. Robustness to image corruptions (MedLeaf-C) and reliance on
+shape are tested on studio images (\cref{app:corr,app:protocol}).
 
-\paragraph{Runs.} All splits are grouped stratified 5-fold cross-validation over the de-duplicated,
-leaf-grouped data (\cref{sec:data}). For ConvNeXt-T, plain, patch pooling, mask pooling, strip, slab-only, \SVA{},
-global fusion and the leaf-token control are trained with 5 seeds per fold (25 runs each); seeds 3--4 of the control were added later.
-The field test is run on all seeds. MedLeaf-C is reported for seed 0, the only seed for which every model of the main
-study has it, and the other probes were run on seed 0. EfficientNet-B0 uses 3 seeds per fold, ViT-S,
-BioCLIP~2 and DINOv2 ViT-S/14 one seed per fold. Two further ConvNeXt-T arms test whether the effects
-depend on augmentation. \emph{Without rotation augmentation}: plain, strip, slab-only and \SVA{}
-(5 seeds) and mask pooling (3 seeds). \emph{Strong augmentation}: plain, patch pooling, mask pooling, strip and
-\SVA{}, 3 seeds, with background compositing (with probability 0.8 the white background is replaced
-by a random procedural texture, blended through the slightly eroded mask), Gaussian blur ($p=0.3$)
-and Gaussian noise ($p=0.3$) on top of the standard augmentation. A \emph{learning-rate check} retrains
-plain and strip pooling (seed 0, 5 folds) at half and twice the ConvNeXt-T backbone learning rate, and a \emph{vein-loss check} retrains the same two without the
-auxiliary vein loss. As a published domain-generalisation method we add MixStyle~\citep{zhou2021mixstyle}, which mixes the feature statistics of
-training images, to plain and strip pooling (3 seeds; after the first two backbone stages, with the authors' default settings and no tuning). Three
-\emph{frozen-feature baselines} use the same folds and field photographs without fine-tuning: a DeepHerb-style
-classifier (ImageNet Xception features with an RBF-SVM~\citep{roopashree2021deepherb}), BioCLIP~2 features with a linear classifier, and
-BioCLIP~2 zero-shot, i.e.\ choosing the species whose name (``a photo of \textit{species}'') matches the image best. The
-LeafSnap30 replication and its runs are described in \cref{sec:leafsnap}.
+\paragraph{Outcome and statistics.} The primary outcome is accuracy on raw DIMPSAR photographs over the 20 species that can occur; masked photographs are secondary. Each contrast is the mean difference over
+matched runs (same fold and seed) in percentage points of accuracy, with a 95\% interval from the Nadeau--Bengio corrected resampled $t$-test~\citep{nadeau2003inference}. That correction was derived for
+cross-validation test folds, whereas our field photographs are one fixed set, so we add a bootstrap over runs and species, intervals over species and over seeds, and leave-one-species-out checks
+(\cref{tab:robust}). $p$-values are Holm-corrected~\citep{holm1979simple} within each family of contrasts, and we call a difference significant only if the corrected $p<0.05$. The intervals are not
+adjusted for multiple tests, and comparisons outside these families (augmentation, MixStyle, backbones) are uncorrected. For measured geometry we also test
+equivalence within $\pm3$ points, a margin set by convention.
 
-\paragraph{Statistics.} The primary outcome is 20-way accuracy on raw DIMPSAR field photographs; the
-masked photographs are the secondary outcome. Each contrast is the mean difference over matched
-fold--seed runs, with a 95\% interval from the Nadeau--Bengio corrected resampled
-$t$-test~\citep{nadeau2003inference} (test/train ratio $0.3$, the actual ratio of test to training images in
-our folds). That correction was derived for cross-validation test folds, whereas our field photographs are one fixed set, and
-seeds repeated on the same fold are not independent replicates. We therefore add three checks (\cref{tab:robust}):
-$t$-intervals over the 20 per-species differences, which ask whether an effect extends to other species; $t$-intervals over the five seed means; and leaving out one species at a
-time.
-
-The DIMPSAR results are exploratory. Before the main study, pilot runs on one or two folds had
-already been scored on the DIMPSAR photographs; among three token types for \SVA{}, the one that did
-best there (area and perimeter) was kept, and strip pooling and slab-only were added after seeing the first
-pilot. The first family of contrasts, which we call \emph{planned}, was fixed after these pilots and before the main
-runs: each token-head model (strip, slab-only, \SVA{}) vs.\ plain, \SVA{} vs.\ slab-only and vs.\ strip pooling
-(measured geometry), and global fusion vs.\ plain (12 tests). Any selection favours \SVA{}, which makes its lack of
-a benefit the safer conclusion. The \emph{post-hoc} family uses the
-patch- and mask-pooling controls, added after a first analysis to test a suspected confound
-(10 tests). The \emph{control} family (4 tests) uses the leaf-token control, added last; its contrasts and its
-three seeds were fixed before its runs. After seeing that result we extended it to five seeds and repeated it on LeafSnap30, with
-the same contrasts fixed before the new runs; we report the three-seed result as well. Each family is Holm-corrected~\citep{holm1979simple} over both photo types. The
-LeafSnap30 replication was pre-registered (\cref{sec:leafsnap}). A
-difference is called significant only if its Holm-corrected $p<0.05$. For the geometry and
-global-fusion contrasts, where the question is whether an ingredient helps at all, we also test
-equivalence within $\pm3$ accuracy points with two one-sided corrected $t$-tests. The margin is a convention: it is
-smaller than the effects of leaf location and of the token head, but not negligible, so we also give
-the intervals. A two-way bootstrap that resamples runs and field species (clusters of images) jointly also
-captures sampling of the fixed field test set. Secondary comparisons (other arms, backbones, probes)
-are reported with the corrected interval and win counts, without multiplicity claims.
-\paragraph{Ablations of \SVA{}.} Euler-only and full-Hadwiger tokens; blade-only and vein-only
-fields; unit cell weights; \emph{permuted} learned weights (the same weight values shuffled within the
-leaf before computing the valuations); global instead of slab-restricted attention; a coarser sweep
-($K{=}16$, $T{=}8$); and a softer or sharper relaxation ($\kappa\in\{1,16\}$). All ablations run on
-seed 0, folds 0--2; the four most informative (unit weights, global attention, coarse sweep, Euler
-token) are repeated on all five folds and seeds 0--2 and compared with \SVA{} on the same runs.
-
-\paragraph{Probes.} All probes are applied to each fold's test images with fixed seeds, except that the
-topology edits were drawn afresh in every run, so models
-are compared on different random edits of the same images. The per-edit outputs behind \cref{tab:topo} are released; new runs use fixed edits.
-\begin{itemize}
-\item \textbf{Field photographs}: all models trained on the studio images are tested on the 2{,}000 DIMPSAR
-photographs of the 20 overlapping species (\cref{app:field}), on raw crops with the background kept
-and on crops whose background was whitened by our masker. Accuracy is 20-way, i.e.\ restricted to the
-shared species; this uses the knowledge of which species can occur and is the same for all models.
-\item \textbf{MedLeaf-C}: ten corruptions $\times$ three severities: Gaussian noise, blur, JPEG,
-low resolution, darkening, contrast loss, hue shift (yellowing), desaturation (severity 3 is
-grayscale), occluders, and pasted procedural/soil-like backgrounds. Masks are the oracle masks
-transformed consistently.
-\item \textbf{Rotation sweep}: accuracy at $0^\circ,30^\circ,\dots,330^\circ$.
-\item \textbf{Cue conflict}: the silhouette of a test leaf $A$ is filled with the lamina of a test
-leaf $B$ of another species. $B$ is aligned by principal axes and enlarged until it covers $A$, so
-that $B$'s outline contributes no shape cue. Shape bias $=n_A/(n_A+n_B)$ where $n_A$ ($n_B$) counts
-predictions of $A$'s ($B$'s) species.
-\item \textbf{Topology destruction}: three interior holes in the blade (exact $\Delta\chi=-3$,
-verified) versus three boundary bites of equal removed area ($\Delta\chi=0$, verified), and inpainting
-on strong veins versus vein-free lamina. Every edit records LPIPS, pixel RMSE and a colour-histogram
-distance (LPIPS~\citep{zhang2018lpips}); the response (KL divergence between clean and edited predictions) is compared within LPIPS
-strata (\cref{sec:topo}).
-\end{itemize}
+\paragraph{What was planned.} The DIMPSAR results are exploratory. Pilot runs had already been scored on its photographs; the \SVA{} measurements that did best there (area and boundary length) were kept, and strip pooling
+and slab-only were added after the first pilot. This selection favours \SVA{}, which makes its lack of a benefit the safer conclusion. The \emph{planned} family (12 tests) was fixed after the pilots and before the main
+runs. The \emph{post-hoc} family (10 tests) uses the patch- and mask-pooling controls, added after a first analysis. The \emph{control} family (4 tests) uses the leaf-token control, added last; it was extended from three to five
+seeds after its first result was known, and we report both. The LeafSnap30 replication was pre-registered (\cref{sec:leafsnap}).

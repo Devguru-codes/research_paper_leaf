@@ -1,65 +1,22 @@
-\section{Data and leakage-audited protocol}
+\section{Data}
 \label{sec:data}
 
-\paragraph{Dataset.} We use the segmented subset of the Medicinal Leaf Dataset of Roopashree and
-Anitha~\citep{roopashree2020dataset} (CC BY 4.0): 1{,}835 RGB photographs ($1600\times1200$) of
-single leaves from 30 Indian medicinal species on a white background, with 34--122 images per
-species (3.6$\times$ imbalance). The leaf covers 4.4--68.5\% of the frame (median 34.8\%). The
-species span 28 genera, 19 families and 12 orders of the APG~IV system, with genuine sibling groups
-(e.g.\ Apocynaceae: \textit{Nerium}, \textit{Tabernaemontana}, \textit{Carissa}; Myrtaceae:
-\textit{Psidium} and two \textit{Syzygium}; Moraceae: two \textit{Ficus} and \textit{Artocarpus};
-Lamiaceae: \textit{Mentha}, \textit{Ocimum}, \textit{Plectranthus}); see \cref{tab:taxonomy}.
+\paragraph{Studio photographs.} We train on the segmented subset of the Medicinal Leaf Dataset~\citep{roopashree2020dataset} (CC BY 4.0): 1{,}835 photographs of
+single leaves from 30 Indian medicinal species on a white background, 34--122 per species, from 19 families (\cref{tab:taxonomy}).
+Our audit found 10 pairs of identical files, leaving 1{,}825 images, and 22 groups of images that show the same physical leaf again.
+All results use stratified 5-fold cross-validation that keeps these groups intact. Random splits leak 1.4--3.0\% of the test images of each fold, although we find no sign that this inflated studio
+accuracy (\cref{sec:leak}). Leaf masks come from thresholding the white background, and each image is cropped to a square centred on the leaf. The
+audit criteria and preprocessing are given in \cref{app:protocol}.
 
-\paragraph{Audit.} Reported accuracies on this dataset are near saturation
-(98.9--99.1\%~\citep{ffncacnn2025,hajam2023ensemble}) and use random image-level splits. Our
-audit found three issues.
-(i)~\emph{Exact duplicates}: 10 pairs of identical photographs saved under different names, all in
-\textit{Carissa carandas} (1{,}825 images remain after removal).
-(ii)~\emph{Re-shots of the same physical leaf}: some leaves were photographed more than once, at times
-under different illumination or orientation. Hashing alone cannot separate these from merely similar
-leaves (e.g.\ lanceolate \textit{Alpinia} silhouettes), so we link two images when their raw-frame
-1024-bit dHash distance is $\le 20$, or when SIFT~\citep{lowe2004sift} matching with RANSAC yields $\ge40$ geometrically
-consistent inliers whose similarity transform has scale in $[0.8,1.25]$ and whose convex hull covers
-$\ge25\%$ of the leaf. These criteria were set by visual inspection and reject hub matches caused by
-repetitive texture (e.g.\ \textit{Mentha}). The resulting 22 multi-image groups (45 images, at most 3
-per group) are kept intact across splits. Over-grouping is conservative: it constrains splits but
-cannot leak.
-(iii)~\emph{Filename collisions}: \textit{Psidium guajava} and \textit{Punica granatum} share the
-\texttt{PG-S-xxx} prefix (65 colliding names), so files must be indexed by class and name.
+\paragraph{Phone photographs.} We test on the single-leaf subset of DIMPSAR~\citep{pushpa2023dimpsar}
+(CC BY 4.0), taken with smartphones. It shows picked leaves on varied surfaces (walls, paper, tiles, soil, cloth), not leaves on the plant; we call these field
+photographs for short. Twenty species overlap ours. Leaves are localised with our own masker, a segmentation network trained only on
+our studio leaves pasted onto textures~\citep{cimpoi2014dtd} and procedural backgrounds. It defines the test set for every model: each
+photograph is cropped around the largest predicted leaf, and the 118 of 2{,}118 photographs (5.6\%) in which it finds no plausible leaf are excluded, leaving 2{,}000.
+The \emph{raw} condition keeps the background inside the crop; the \emph{masked} condition whitens it.
 
-\paragraph{Protocol.} All results use stratified, group-aware 5-fold cross-validation on the 1{,}825
-de-duplicated images. Inside each training part, one group-aware stratified holdout ($\approx$1/6)
-is used for monitoring only. Epoch count and hyper-parameters of the main study were set before it and are the
-same for all models of a backbone; the design of \SVA{} was chosen after pilot runs (\cref{sec:experiments}). With
-random image-level splits, 1.4--3.0\% of test images per fold have a duplicate or re-shot in the
-training part (\cref{sec:leak}).
-
-\paragraph{Preprocessing.} The leaf mask is obtained by thresholding the white background
-(a pixel belongs to the leaf if any colour channel is below 235) followed by morphological cleaning. Each image is cropped to a square
-centred on the leaf whose inscribed circle contains the whole leaf, so that any rotation about the
-centre is lossless, and resized to $448^2$ (training input $384^2$). Vein pseudo-labels are
-multiscale Sato ridge responses on CLAHE-normalised luminance inside the eroded mask.
-
-\paragraph{Cross-domain test set.} For transfer to field photographs we use DIMPSAR~\citep{pushpa2023dimpsar}
-(CC BY 4.0), whose single-leaf subset was captured with smartphones. The photographs show picked leaves, mostly
-one per image, on varied surfaces (walls, paper, tiles, soil, cloth), not leaves on the plant; we call them field
-photographs for short. Vernacular folder names were mapped to species and checked visually. Twenty species
-overlap ours; note that Kannada \emph{Arali} denotes \textit{Ficus religiosa} (peepal), not
-\textit{Nerium oleander}. Leaves are localised with our own masker, a ConvNeXt-T FPN trained only on
-our leaves composited onto DTD textures~\citep{cimpoi2014dtd} and procedural backgrounds; no
-third-party segmentation model is used. The masker defines the field test set for every model: each
-photograph is cropped to a square around the largest predicted leaf component, exactly as the studio
-images are cropped around their leaf, and photographs in which it finds no plausible leaf (predicted
-leaf share outside 0.5--95\%) are excluded. This removes 118 of the 2{,}118 photographs (5.6\%), 49 of
-them from the compound-leaved \textit{Moringa} and \textit{Azadirachta} (\cref{tab:fieldspecies}),
-leaving 2{,}000. The \emph{raw} condition keeps the background inside the crop (where the square extends beyond the photograph it is filled with white); the \emph{masked}
-condition additionally whitens it with the same mask, which for models trained on white backgrounds amounts to
-masking the input.
-
-\paragraph{Known problems of the field set.} (i)~In two species the field leaves do not look like the studio
-leaves: the field photographs of \textit{Syzygium cumini} show narrow leaves, the studio images broad
-ones, and those of \textit{Nyctanthes arbor-tristis} show entire margins, the studio images coarsely toothed ones.
-A botanist has since confirmed the species labels, but we do not know why the leaves look different, so we report all contrasts with and
+\paragraph{Known problems of the field set.} (i)~In two species, \textit{Syzygium cumini} and \textit{Nyctanthes arbor-tristis}, the field leaves do not look like the studio
+leaves. A botanist has since confirmed the species labels, but we do not know why the leaves look different, so we report the main contrasts with and
 without these 123 photographs. (ii)~19 photographs are exact copies of another one, and some leaves were
-photographed several times, so the 2{,}000 photographs are not 2{,}000 independent leaves. (iii)~The masker sometimes fails. To estimate how often, an AI assistant (Claude) looked at 200 randomly drawn masks once: 15 (7.5\%, 95\% interval 4.6--12.0\%) miss a large part of the leaf, for example half of a blade,
-and 3 are borderline. A person then checked these grades. With one pass over 200 masks the rate is an estimate; the grades are released.
+photographed several times, so the photographs are not 2{,}000 independent leaves. (iii)~The masker sometimes fails. An AI assistant (Claude) graded 200 randomly drawn masks once, and a person checked the
+grades: 15 (7.5\%, 95\% interval 4.6--12.0\%) miss a large part of the leaf and 3 are borderline.

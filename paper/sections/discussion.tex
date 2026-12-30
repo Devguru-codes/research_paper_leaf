@@ -1,48 +1,36 @@
 \section{Discussion}
 \label{sec:discussion}
 
-\paragraph{What closes the gap.} For an ImageNet ConvNeXt-T trained on studio leaves, three changes to the model help on field photographs: mid-level features (a little),
-averaging them over the leaf (4 points, by discounting the background) and a token head on the leaf (about 5 more). The leaf-mask effect agrees with earlier work on masking for unfamiliar
-backgrounds~\citep{aniraj2023masking} and contrasts with plant disease, where masked pooling did not help in the
-field~\citep{reyesortiz2026masked}; symptoms and species may differ in how much of the evidence lies in the leaf as a whole.
+\paragraph{What closes the gap.} For an ImageNet ConvNeXt-T trained on studio leaves, three changes to the model help on field photographs: mid-level features (a little; not significant on raw photographs),
+averaging them over the leaf (4 points, by discounting the background) and a token head on the leaf (about 5 more). The leaf-mask effect agrees with earlier work on unfamiliar
+backgrounds~\citep{aniraj2023masking} and contrasts with plant disease~\citep{reyesortiz2026masked}; symptoms and species may differ in how much of the evidence lies in the leaf as a whole.
 
-It would be natural to credit the token head's gain to pooling the leaf in parts. The size-matched control shows that this would be only partly right: on DIMPSAR more than half of the gain comes with
-tokens that all hold the same whole-leaf average. Local pooling itself is worth 2--3 points on both datasets and wins in 22--24 of 25 runs, but is not significant after
-correction on either, so we regard it as likely but unproven. The deeper head helps only on DIMPSAR, whose backgrounds are varied; we do not
+It would be natural to credit the token head's gain to pooling the leaf in parts. The size-matched control suggests that this is only partly right: on DIMPSAR, by the point estimate, more than half of the gain comes with
+tokens that all hold the same whole-leaf average. Local pooling itself is estimated at 2--3 points on the raw photographs of both datasets and wins in 22--24 of 25 runs, but is not significant after
+correction on either, so we regard it as likely but unproven. An effect of the deeper head appears only on DIMPSAR, whose backgrounds are varied; we do not
 know why. More generally, a structured pooling module should be compared with an unstructured one of the same size before its structure is credited.
 
-\paragraph{What does not.} Measured leaf geometry brought no detectable benefit, whether fused globally or attached to tokens, although the token type of \SVA{} had been chosen on
-pilot runs scored on the same field photographs. On LeafSnap30 \SVA{} is, if anything, slightly below strip pooling. This concerns the area, boundary length and Euler number that our pipeline extracts from
+\paragraph{What does not.} Measured leaf geometry brought no detectable benefit, whether fused globally or attached to tokens, although the measurements of \SVA{} had been chosen on
+the same field photographs. This concerns the area and boundary length that our pipeline extracts from
 predicted masks and a learned vein map, not leaf geometry as a botanist would measure it.
 
 \paragraph{Practical recommendations.} (i)~Test leaf classifiers on photographs taken the way users will take them; studio
-accuracy is saturated and uninformative. (ii)~Where a biology foundation model such as
-BioCLIP~2 can be used, use it: it reaches 79\% from species names alone and 81\% after fine-tuning. (iii)~Where it cannot, e.g.\ on a device without a network connection (its
-image encoder has about ten times the parameters of ConvNeXt-T), train an ImageNet CNN with background-compositing augmentation, average mid-level features over the leaf and add strip pooling. Together these raised
-accuracy from 34\% to 53\%. A leaf mask is then needed at test time, and our masker costs about as much as the classifier (\cref{app:cost}).
+accuracy is uninformative. (ii)~Where a biology foundation model such as BioCLIP~2 can be used, use it. (iii)~Where it cannot, e.g.\ on a device without a network connection (its
+image encoder has about ten times the parameters of ConvNeXt-T), compare pre-trained backbones first: plain ViT-S/16 beat all our ConvNeXt-T models (60.4\% against at most 55.2\%, one seed). (iv)~For an ImageNet ConvNeXt-T, strong
+augmentation, mid-level features averaged over the leaf and strip pooling together raised accuracy from 34\% to 53\%. A leaf mask is then needed at test time, and our masker costs about as much as the classifier (\cref{app:cost}).
 
-None of the models studied here should be used to decide whether a plant is safe to eat or to use as a remedy. Even the best one is wrong on almost one field photograph in five, the
-ConvNeXt-T models on about half or more, and the one highly toxic species of the studio set, \textit{Nerium oleander}, does not occur in the field photographs, so confusions with a toxic look-alike are untested.
+None of the models studied here should be used to decide whether a plant is safe to eat or to use as a remedy. Even the best one is wrong on almost one field photograph in five, and the one highly toxic species of the
+studio set, \textit{Nerium oleander}, does not occur in the field photographs, so confusions with a toxic look-alike are untested.
 
-\paragraph{Does it generalise?} On LeafSnap30 strip pooling again beats plain and measured geometry again brings no benefit. Where field leaves lie on plain paper, the leaf-mask effect is
-small, as predicted. The total gain is smaller than on DIMPSAR ($+4.1$ in the registered analysis, $+6.8$ with five seeds on the corrected
-photographs, against $+13.2$), and BioCLIP~2 is again far ahead. The duplicated photographs we found lowered all accuracies and shrank the measured gains, a
-reason to audit test sets as carefully as training sets. Label-free masks fail most often on needle-leaved conifers, so the mask-based recipe presupposes broad leaves that can be segmented.
+\paragraph{Implications for ecological data.} Field accuracy differs greatly between species (strip pooling: from 6\% to 91\%), and errors have a direction: most \textit{Jasminum}
+photographs are labelled \textit{Piper betle}. Automated records used unchecked would therefore distort species counts, not merely add noise to them. Before such records enter ecological
+analyses or models, accuracy should be measured per species on photographs from the intended use. Our classifiers also choose among known species only and were not tested on rejecting others.
 
-\paragraph{Limitations.}
-\begin{enumerate}
-\item \emph{Field data.} We have two pairs of datasets, and only DIMPSAR has varied backgrounds. Both show picked leaves, not leaves on the plant. The DIMPSAR labels come from vernacular folder names
-that we mapped to species and checked visually; a botanist confirmed the species. For two species the field leaves do not match the studio leaves (\cref{sec:data}); leaving them out raises
-all accuracies and changes no conclusion. Some leaves appear in several photographs. The 20-way accuracy uses the knowledge of
-which species can occur; 30-way results are in \cref{sec:errors}.
-\item \emph{Masks.} The field test set depends on our masker for every model: it centres the crops and excluded
-5.6\% of the photographs, probably among the hardest, and the mask-based models also use its masks
-inside the network. In a sample graded by an AI assistant and checked by a person, about 7.5\% of the masks miss a large part of the leaf; there are no hand-drawn masks.
-\item \emph{Precision.} ConvNeXt-T results use five seeds, EfficientNet-B0 and the key ablations three, the ViTs one. Differences of 2--3 points between
-models with a token head are not resolved, and the ViT results are indicative only. One fixed recipe was used for all models of a backbone.
-\item \emph{Exploratory status.} The DIMPSAR study is exploratory: pilots had been scored on the same field photographs, and the patch-pooling, mask-pooling
-and leaf-token controls were added in response to earlier results. The leaf-token control was extended from three to five seeds after its first result was known.
-\item \emph{Gaps in the design.} Leaf tokens were not run with strong augmentation, and neither they nor patch pooling without rotation. The vein loss was checked with one seed. We compared one
-published domain-generalisation method, untuned, and no test-time adaptation. The vein map is learned
-from ridge-filter output and was not validated against traced veins.
-\end{enumerate}
+\paragraph{Limitations.} \emph{Field data.} We have two pairs of datasets, and only DIMPSAR has varied backgrounds. Both show picked leaves, not leaves on the plant. The DIMPSAR labels come from vernacular folder names
+that we mapped to species; a botanist confirmed the species. For two species the field leaves do not match the studio leaves; leaving them out changes no conclusion. The 20-way accuracy uses the knowledge of
+which species can occur.
+\emph{Masks.} The field test set depends on our masker for every model: it centres the crops and excluded
+5.6\% of the photographs, probably among the hardest. About 7.5\% of the masks miss a large part of the leaf, and there are no hand-drawn masks. On LeafSnap30 mask failures were concentrated on needle-leaved species, so the recipe presupposes broad leaves that can be segmented.
+\emph{Precision.} Differences of 2--3 points between models with a token head are not resolved, and the ViT-S, DINOv2 and BioCLIP~2 results rest on one seed. One fixed recipe was used for all models of a backbone.
+\emph{Design.} The DIMPSAR study is exploratory (\cref{sec:experiments}). Leaf tokens were not run with strong augmentation. We compared one
+published domain-generalisation method, untuned, and no test-time adaptation. The vein map was not validated against traced veins.
