@@ -23,7 +23,7 @@ from scipy.stats import t as tdist
 from src.data.taxonomy import CLASSES
 from src.make_tables import collect
 from src.stats import corrected_ttest, holm, select
-from src.study_contrasts import LABEL, correctness
+from src.study_contrasts import LABEL, contrast, correctness
 
 N_PHOTOS = 2118  # DIMPSAR photographs of the shared species before the masker's exclusions
 MISMATCH = ("Syzygium Cumini (Jamun)", "Nyctanthes Arbor-tristis (Parijata)")
@@ -104,7 +104,9 @@ def report(root: Path):
             ls[f"{exp} {bb} {m} {tag} {name}"] = {k: 100 * v[:, s].mean() for k, v in c.items() for k, s in
                                                   ((k, slice(None)), (k + " clean", clean))}
     ls["n_clean"] = int(clean.sum())
-    out = dict(contrasts=rows, models=models, leafsnap=ls)
+    backbones = [dict(backbone=bb, **contrast(df, bb, mode, "total", "strip", "plain"))
+                 for bb in ("vit_small", "dinov2_small", "bioclip2") for mode in ("raw", "masked")]
+    out = dict(contrasts=rows, models=models, leafsnap=ls, backbones=backbones)
     Path("results/robustness.json").write_text(json.dumps(out, indent=1, default=float))
     tables(rows, root)
     return out

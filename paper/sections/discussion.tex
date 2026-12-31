@@ -16,7 +16,7 @@ predicted masks and a learned vein map. Leaf geometry as a botanist would measur
 
 \paragraph{Practical recommendations.} Leaf classifiers should be tested on photographs taken the way users will take them, because studio
 accuracy is uninformative. Where a biology foundation model such as BioCLIP~2 can be used, we recommend using it. Where it cannot, for example on a device without a network connection (its
-image encoder has about ten times the parameters of ConvNeXt-T), pre-trained backbones should be compared first: plain ViT-S/16 beat all our ConvNeXt-T models (60.4\% against at most 55.2\%, one seed). For an ImageNet ConvNeXt-T, strong
+image encoder has about ten times the parameters of ConvNeXt-T), pre-trained backbones should be compared first: plain ViT-S/16 beat all our ConvNeXt-T models (59.5\% against at most 55.2\%, three seeds each). For an ImageNet ConvNeXt-T, strong
 augmentation, mid-level features averaged over the leaf and strip pooling together raised accuracy from 34\% to 53\%. This recipe needs a leaf mask at test time, and our masker costs about as much as the classifier (\cref{app:cost}).
 
 None of the models studied here should be used to decide whether a plant is safe to eat or to use as a remedy. Even the best one is wrong on almost one field photograph in five. The one highly toxic species of the
@@ -33,4 +33,4 @@ which species can occur.
 The field test set depends on our masker for every model, because the masker centres the crops and excluded
 5.6\% of the photographs, probably among the hardest. About 7.5\% of the masks miss a large part of the leaf, and there are no hand-drawn masks. On LeafSnap30, mask failures were concentrated on needle-leaved species, so the recipe presupposes broad leaves that can be segmented.
 
-Differences of 2--3 points between models with a token head are not resolved, and the ViT-S, DINOv2 and BioCLIP~2 results rest on one seed. We used one fixed recipe for all models of a backbone. We compared only one published domain-generalisation method, which we did not tune, and did not test test-time adaptation. Leaf tokens were not run with strong augmentation, and the vein map was not validated against traced veins. The DIMPSAR study as a whole is exploratory (\cref{sec:experiments}).
+Differences of 2--3 points between models with a token head are not resolved, and on ViT-S, DINOv2 and BioCLIP~2 all models except plain and strip pooling rest on one seed. We used one fixed recipe for all models of a backbone. We compared only one published domain-generalisation method, which we did not tune, and did not test test-time adaptation. Leaf tokens were not run with strong augmentation, and the vein map was not validated against traced veins. The DIMPSAR study as a whole is exploratory (\cref{sec:experiments}).

@@ -39,7 +39,7 @@ Raw field photographs, 20-way accuracy (%), ConvNeXt-T, 5 folds × 5 seeds (25 r
   augmentation** (3 seeds; best model 55.2%). There the leaf mask adds +2.4 (13/15, n.s.) and mid-level features +5.7.
 - **MixStyle** (published domain-generalisation method, 3 seeds): plain 39.3% (+5.7), strip pooling 50.3% (+11.1 over plain with MixStyle, 15/15).
 - They do not depend on the auxiliary **vein loss**: without it strip - plain is +12.8 (seed 0, 5/5 folds).
-- They are small on EfficientNet-B0 (3 seeds), inconclusive on ViT-S (one seed), and irrelevant for the BioCLIP 2
+- They are small on EfficientNet-B0 (3 seeds), inconclusive on ViT-S (+2.6 [-1.0, +6.2], 3 seeds) and DINOv2 (+1.4 [-2.3, +5.0], 3 seeds), and absent for the BioCLIP 2
   foundation model (81% without any module); a general self-supervised DINOv2 ViT-S reaches only 52%.
 - **Not a tuning artefact:** at half and twice the backbone learning rate, strip pooling still beats plain by
   +13.5 and +8.4 points (5/5 folds each); plain's best rate reaches 35.3%.
@@ -114,7 +114,7 @@ data/audit_leafsnap/ the same for LeafSnap30, plus the field-photo index
 
 | Paper element | Evidence |
 |---|---|
-| Table 1 (main results) | `results/runs/main_*`, `r2_cnx_s3`, `r2_cnx_s4`, `r2_effb0_s*`, `r3_maskpool_cnx` → `src/make_figures.py` |
+| Table 1 (main results) | `results/runs/main_*`, `r2_cnx_s3`, `r2_cnx_s4`, `r2_effb0_s*`, `r3_maskpool_cnx`, `r4_dinov2`, `r10_*` → `src/make_figures.py` |
 | Contrasts (Table 2) | `results/summary/study_contrasts.csv` (`src/study_contrasts.py`) |
 | LeafSnap30 replication | `paper/preregistration_leafsnap.md`, `results/runs/r5_leafsnap_s*`, `results/runs/r6_leafsnap_*`, `results/summary/study_contrasts_leafsnap{,_all}.csv`; data: `python -m src.data.leafsnap extract`, then the audit with `MEDLEAF_MASK=bgcolour`, then `python -m src.data.leafsnap field` |
 | Leaf-token control, frozen baselines | `results/runs/r7_leaftoken`, `r8_leaftoken34`, `r8_leafsnap_lt`, `results/summary/study_contrasts_{control,control_all,leafsnap_control,leafsnap_control_clean}.csv` |

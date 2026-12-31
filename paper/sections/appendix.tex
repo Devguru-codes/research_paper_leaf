@@ -325,8 +325,10 @@ early stopping or test-time augmentation is used. Runs use Kaggle T4 GPUs.
 leaf-grouped data (\cref{sec:data}). For ConvNeXt-T, plain, patch pooling, mask pooling, strip, slab-only, \SVA{},
 global fusion and the leaf-token control are trained with 5 seeds per fold (25 runs each); seeds 3--4 of the control were added later.
 The field test is run on all seeds. MedLeaf-C is reported for seed 0, the only seed for which every model of the main
-study has it, and the other probes were run on seed 0. EfficientNet-B0 uses 3 seeds per fold, ViT-S,
-BioCLIP~2 and DINOv2 ViT-S/14 one seed per fold. Two further ConvNeXt-T arms test whether the effects
+study has it, and the other probes were run on seed 0. EfficientNet-B0 uses 3 seeds per fold. ViT-S,
+BioCLIP~2 and DINOv2 ViT-S/14 were first run with one seed per fold. We later added seeds 1 and 2 for plain and strip pooling (60 runs, field test only), with
+the contrast strip minus plain fixed before these runs but after the seed-0 results were known. On masked photographs this contrast is $-0.7$ [$-3.6$, $+2.2$] on ViT-S, $+1.0$ [$-1.2$, $+3.2$] on DINOv2 and
+$+0.3$ [$-1.7$, $+2.3$] on BioCLIP~2 (raw: main text). Two further ConvNeXt-T arms test whether the effects
 depend on augmentation. \emph{Without rotation augmentation}: plain, strip, slab-only and \SVA{}
 (5 seeds) and mask pooling (3 seeds). \emph{Strong augmentation}: plain, patch pooling, mask pooling, strip and
 \SVA{}, 3 seeds, with background compositing ($p=0.8$), Gaussian blur ($p=0.3$) and Gaussian noise ($p=0.3$) on top of the standard augmentation. Compositing replaces the white background
@@ -456,7 +458,7 @@ on the 182 sampled photographs whose mask was graded correct (\cref{sec:data}), 
 of analysis, without the two species whose field leaves look different, and whichever species is left out (strip pooling vs.\
 plain: at least $+12.0$). The token head is less certain across species: strip pooling keeps its advantage over
 mask pooling, and slab-only just does ([$+0.1$, $+7.4$]). Counting the 118 excluded photographs as errors lowers every model but keeps their order (plain 31.7\%, mask
-pooling 38.9\%, strip pooling 44.2\%, BioCLIP~2 76.8\%). Scored over all 30 classes instead of the 20 that occur, ConvNeXt-T loses 4--7 points and the
+pooling 38.9\%, strip pooling 44.2\%, BioCLIP~2 76.6\%). Scored over all 30 classes instead of the 20 that occur, ConvNeXt-T loses 4--7 points and the
 models with a token head stay ahead (plain 30.0\%, mask pooling 35.0\%, strip pooling 39.5\%, slab-only 39.8\%, \SVA{}
 40.5\%).
 
@@ -465,7 +467,7 @@ models with a token head stay ahead (plain 30.0\%, mask pooling 35.0\%, strip po
 
 \paragraph{Other metrics} (\cref{tab:metrics}). Balanced accuracy and macro-F1 order the main steps in the same way (macro-F1: plain 29.8\%, mask pooling 37.8\%,
 strip pooling 42.9\%). The correct species is among the first three in 56\% of the raw photographs for plain, 69\% for strip pooling and 90\% for BioCLIP~2.
-Mean confidence is close to accuracy for most ConvNeXt-T models (calibration error 5--7 points), while \SVA{} and especially BioCLIP~2 are under-confident (13 and 30 points).
+Mean confidence is close to accuracy for most ConvNeXt-T models (calibration error 5--7 points), while \SVA{} and especially BioCLIP~2 are under-confident (13 and 29 points).
 
 \paragraph{MixStyle} (3 seeds; \cref{tab:strongaug}). MixStyle, used with its default settings, raises plain by $5.7$ points [$+4.1$, $+7.4$] on raw photographs
 (15/15), to 39.3\%. Strip pooling trained with it reaches 50.3\%, $11.1$ points [$+7.2$, $+15.0$] above plain with MixStyle (15/15), and $2.5$ points [$-0.2$, $+5.2$] above strip pooling

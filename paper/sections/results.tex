@@ -12,8 +12,8 @@ cannot separate the models. On the field photographs the same models scored betw
 \caption{Main results (\%). Clean = in-domain grouped 5-fold accuracy; Rot.\ min = worst accuracy over
 12 rotations; MedLeaf-C = mean over 10 corruptions $\times$ 3 severities of the studio test images; Shape bias = share of shape-based choices when the
 silhouette of one species is filled with the leaf surface of another; Field = 20-way accuracy on DIMPSAR field photographs (masked or raw).
-Five folds with 5 seeds (ConvNeXt-T), 3 (EfficientNet-B0) or one (others). MedLeaf-C, Rot.\ min and shape bias of ConvNeXt-T and
-MedLeaf-C of EfficientNet-B0: seed 0. Patch pooling and leaf tokens were run on ConvNeXt-T
+Five folds with 5 seeds (ConvNeXt-T), 3 seeds (EfficientNet-B0; plain and strip pooling of the last three backbones) or one (their other models).
+MedLeaf-C, Rot.\ min and shape bias: seed 0, except Rot.\ min of EfficientNet-B0 (3 seeds). Patch pooling and leaf tokens were run on ConvNeXt-T
 only, mask pooling on ConvNeXt-T and DINOv2.}
 \label{tab:main}
 \small
@@ -112,14 +112,14 @@ zero-shot studio accuracy is over all de-duplicated studio images.}
 \end{table}
 
 \subsection{The choice of backbone mattered most}
-On EfficientNet-B0 the models beyond plain gained only 1.5--3 points on raw photographs (\SVA{} $+3.0$ [$-2.6$, $+8.6$], 11/15) and nothing on masked ones. On ViT-S, slab-only ($+4.3$ [$-0.5$, $+9.2$]) and strip pooling ($+2.3$ [$0.0$, $+4.5$]) may help, but
-\SVA{} did not. Strip pooling was neutral on DINOv2, where mask pooling did not help either (one seed for both transformers). Plain ViT-S/16, which was pre-trained on ImageNet-21k and is similar in size to ConvNeXt-T, already reached 60.4\% on raw photographs, above
+On EfficientNet-B0 the models beyond plain gained only 1.5--3 points on raw photographs (\SVA{} $+3.0$ [$-2.6$, $+8.6$], 11/15) and nothing on masked ones. Over three seeds, strip pooling had no clear effect on ViT-S ($+2.6$ [$-1.0$, $+6.2$], 12/15) or DINOv2 ($+1.4$ [$-2.3$, $+5.0$], 10/15).
+In single-seed runs, slab-only may help on ViT-S ($+4.3$ [$-0.5$, $+9.2$]), whereas \SVA{} on ViT-S and mask pooling on DINOv2 did not. Plain ViT-S/16, which was pre-trained on ImageNet-21k and is similar in size to ConvNeXt-T, already reached 59.5\% on raw photographs (three seeds), above
 every ConvNeXt-T model, including those with strong augmentation.
 
-BioCLIP~2 reached 81.4\% on raw photographs without any module, 34 points above the best ConvNeXt-T with the same augmentation, and all its variants lie within 0.5 points of each
+BioCLIP~2 reached 81.1\% on raw photographs without any module (three seeds), 34 points above the best ConvNeXt-T with the same augmentation. Strip pooling did not improve it ($-0.3$ [$-1.3$, $+0.7$], 6/15), and on the one seed that all its variants share they lie within 0.5 points of each
 other. Most of this accuracy needs no training on our data, since the model reached 79.0\% by choosing the species by name alone. Its 214M training images~\citep{gu2026bioclip2} do not come from the sources of our field sets, but we did not search
 them for copies, so an overlap cannot be excluded. The backbones also differ in size, resolution, training schedule and pre-training data, so this comparison does not isolate the value of biological pre-training.
-For the three transformer backbones, masked photographs were 4--23 points \emph{harder} than raw ones, which is why we treat raw photographs as the primary test.
+For the three transformer backbones, masked photographs were 4--22 points \emph{harder} than raw ones, which is why we treat raw photographs as the primary test.
 
 \subsection{A pre-registered replication on LeafSnap30}
 \label{sec:leafsnap}

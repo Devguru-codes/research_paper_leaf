@@ -1,0 +1,28 @@
+src.train --set exp="main" protocol="grouped" epochs=20 batch_size=32 workers=3 backbone="bioclip2" fold=0 seed=1 evals=["crossdomain"] img_size=224 lr_backbone=3e-05 variant="plain"
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+{"epoch": 0, "train_ce": 2.281598020244289, "train_vein": 0.38408918477393483, "time": 111.91844987869263}
+{"epoch": 1, "train_ce": 0.789833352372453, "train_vein": 0.30681741398734014, "time": 126.8500771522522}
+{"epoch": 2, "train_ce": 0.7312203951784082, "train_vein": 0.2975090717947161, "time": 141.83472657203674}
+{"epoch": 3, "train_ce": 0.711813826818724, "train_vein": 0.29385142471339254, "time": 156.86160135269165}
+{"epoch": 4, "train_ce": 0.7190223304001061, "train_vein": 0.2921767154255429, "time": 172.12146425247192}
+{"epoch": 5, "train_ce": 0.7001302628903776, "train_vein": 0.290266463079968, "time": 187.57950067520142}
+{"epoch": 6, "train_ce": 0.6942004867502161, "train_vein": 0.28916974325437805, "time": 203.19873428344727}
+{"epoch": 7, "train_ce": 0.688419525687759, "train_vein": 0.28857013422089656, "time": 219.18703770637512}
+{"epoch": 8, "train_ce": 0.6872933780824816, "train_vein": 0.2875632869230734, "time": 235.25239062309265}
+{"epoch": 9, "train_ce": 0.6819717610204542, "train_vein": 0.28768569553220597, "time": 251.3361096382141}
+{"epoch": 10, "train_ce": 0.6759975633105716, "train_vein": 0.2862171232700348, "time": 267.60738372802734}
+{"epoch": 11, "train_ce": 0.6741156191439241, "train_vein": 0.2865536406233504, "time": 283.9860532283783}
+{"epoch": 12, "train_ce": 0.6735849235508893, "train_vein": 0.285857170014768, "time": 300.4492664337158}
+{"epoch": 13, "train_ce": 0.6718317415263202, "train_vein": 0.28526313884838206, "time": 316.834801197052}
+{"epoch": 14, "train_ce": 0.6695594642613385, "train_vein": 0.28507710228095184, "time": 333.45067024230957}
+{"epoch": 15, "train_ce": 0.6672936500729741, "train_vein": 0.2852099296208975, "time": 350.15344858169556}
+{"epoch": 16, "train_ce": 0.6663944350706564, "train_vein": 0.284811855167956, "time": 366.900803565979}
+{"epoch": 17, "train_ce": 0.6664502685134476, "train_vein": 0.2844585293048137, "time": 383.8931767940521}
+{"epoch": 18, "train_ce": 0.66566410096916, "train_vein": 0.28433661122579834, "time": 400.93465089797974}
+{"epoch": 19, "train_ce": 0.6654617818626197, "train_vein": 0.28489467984921224, "time": 417.77690267562866, "cal_acc": 0.9959183673469387}
+TEST {"acc": 1.0, "bal_acc": 1.0, "macro_f1": 1.0, "nll": 0.26954883337020874, "ece": 0.22098799660557608, "mistake_severity": 0.0, "n": 366}
+/usr/local/lib/python3.13/dist-packages/sklearn/metrics/_classification.py:2524: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+/usr/local/lib/python3.13/dist-packages/sklearn/metrics/_classification.py:2524: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+EVAL crossdomain {"n": 2000, "masked": {"acc30": 0.551, "bal_acc30": 0.5183196861473519, "acc20": 0.6065, "bal_acc20": 0.574520914413903, "macro_f1_20": 0.5606218148115495, "ece30": 0.23193000864982605}, "raw": {"acc30": 0.747, "bal_acc30": 0.7123161658458743, "acc20": 0.802, "bal_acc20": 0.7823748380171577, "macro_f1_20": 0.7418344025425546, "ece30": 0.2950649243965745}}

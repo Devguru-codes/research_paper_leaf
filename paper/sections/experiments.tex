@@ -4,7 +4,7 @@
 \paragraph{Training.} The main study uses ConvNeXt-T~\citep{liu2022convnext}. For comparison we also trained EfficientNet-B0~\citep{tan2019efficientnet}, ViT-S/16~\citep{dosovitskiy2021vit,steiner2022augreg}, DINOv2
 ViT-S/14~\citep{oquab2024dinov2} and the image encoder of BioCLIP~2 (ViT-L/14)~\citep{gu2026bioclip2}. All models of a backbone share one recipe, which was fixed before the main study and not tuned per
 model (\cref{app:protocol}). Standard augmentation consists of rotation, scaling, shifts, flips and mild colour jitter. We trained ConvNeXt-T models with 5 folds $\times$ 5 seeds
-(25 runs each), EfficientNet-B0 with 3 seeds and the other backbones with one. Further ConvNeXt-T runs tested \emph{strong augmentation} (random backgrounds, blur and noise), MixStyle~\citep{zhou2021mixstyle}, training without
+(25 runs each) and EfficientNet-B0 with 3 seeds. On the other backbones, plain and strip pooling have 3 seeds and the remaining models one; seeds 1 and 2 were added after the first results were known, to check them. Further ConvNeXt-T runs tested \emph{strong augmentation} (random backgrounds, blur and noise), MixStyle~\citep{zhou2021mixstyle}, training without
 rotation, other learning rates and training without the vein loss.
 
 Three baselines use frozen features: a DeepHerb-style classifier (Xception features with an

@@ -1,0 +1,462 @@
+{
+ "0": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"main\"",
+    "protocol=\"grouped\"",
+    "epochs=20",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"bioclip2\"",
+    "fold=0",
+    "seed=1",
+    "evals=[\"crossdomain\"]",
+    "img_size=224",
+    "lr_backbone=3e-05",
+    "variant=\"plain\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 15.36,
+  "gpu": 0
+ },
+ "1": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"main\"",
+    "protocol=\"grouped\"",
+    "epochs=20",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"bioclip2\"",
+    "fold=0",
+    "seed=1",
+    "evals=[\"crossdomain\"]",
+    "img_size=224",
+    "lr_backbone=3e-05",
+    "variant=\"strip\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 15.38,
+  "gpu": 1
+ },
+ "2": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"main\"",
+    "protocol=\"grouped\"",
+    "epochs=20",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"bioclip2\"",
+    "fold=1",
+    "seed=1",
+    "evals=[\"crossdomain\"]",
+    "img_size=224",
+    "lr_backbone=3e-05",
+    "variant=\"plain\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 7.96,
+  "gpu": 0
+ },
+ "3": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"main\"",
+    "protocol=\"grouped\"",
+    "epochs=20",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"bioclip2\"",
+    "fold=1",
+    "seed=1",
+    "evals=[\"crossdomain\"]",
+    "img_size=224",
+    "lr_backbone=3e-05",
+    "variant=\"strip\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 8.13,
+  "gpu": 1
+ },
+ "4": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"main\"",
+    "protocol=\"grouped\"",
+    "epochs=20",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"bioclip2\"",
+    "fold=2",
+    "seed=1",
+    "evals=[\"crossdomain\"]",
+    "img_size=224",
+    "lr_backbone=3e-05",
+    "variant=\"plain\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 8.09,
+  "gpu": 0
+ },
+ "5": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"main\"",
+    "protocol=\"grouped\"",
+    "epochs=20",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"bioclip2\"",
+    "fold=2",
+    "seed=1",
+    "evals=[\"crossdomain\"]",
+    "img_size=224",
+    "lr_backbone=3e-05",
+    "variant=\"strip\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 8.16,
+  "gpu": 1
+ },
+ "6": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"main\"",
+    "protocol=\"grouped\"",
+    "epochs=20",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"bioclip2\"",
+    "fold=3",
+    "seed=1",
+    "evals=[\"crossdomain\"]",
+    "img_size=224",
+    "lr_backbone=3e-05",
+    "variant=\"plain\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 8.06,
+  "gpu": 0
+ },
+ "7": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"main\"",
+    "protocol=\"grouped\"",
+    "epochs=20",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"bioclip2\"",
+    "fold=3",
+    "seed=1",
+    "evals=[\"crossdomain\"]",
+    "img_size=224",
+    "lr_backbone=3e-05",
+    "variant=\"strip\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 8.15,
+  "gpu": 1
+ },
+ "8": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"main\"",
+    "protocol=\"grouped\"",
+    "epochs=20",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"bioclip2\"",
+    "fold=4",
+    "seed=1",
+    "evals=[\"crossdomain\"]",
+    "img_size=224",
+    "lr_backbone=3e-05",
+    "variant=\"plain\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 8.05,
+  "gpu": 0
+ },
+ "9": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"main\"",
+    "protocol=\"grouped\"",
+    "epochs=20",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"bioclip2\"",
+    "fold=4",
+    "seed=1",
+    "evals=[\"crossdomain\"]",
+    "img_size=224",
+    "lr_backbone=3e-05",
+    "variant=\"strip\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 8.14,
+  "gpu": 1
+ },
+ "10": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"main\"",
+    "protocol=\"grouped\"",
+    "epochs=20",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"bioclip2\"",
+    "fold=0",
+    "seed=2",
+    "evals=[\"crossdomain\"]",
+    "img_size=224",
+    "lr_backbone=3e-05",
+    "variant=\"plain\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 7.97,
+  "gpu": 0
+ },
+ "11": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"main\"",
+    "protocol=\"grouped\"",
+    "epochs=20",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"bioclip2\"",
+    "fold=0",
+    "seed=2",
+    "evals=[\"crossdomain\"]",
+    "img_size=224",
+    "lr_backbone=3e-05",
+    "variant=\"strip\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 7.98,
+  "gpu": 1
+ },
+ "12": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"main\"",
+    "protocol=\"grouped\"",
+    "epochs=20",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"bioclip2\"",
+    "fold=1",
+    "seed=2",
+    "evals=[\"crossdomain\"]",
+    "img_size=224",
+    "lr_backbone=3e-05",
+    "variant=\"plain\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 8.15,
+  "gpu": 0
+ },
+ "13": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"main\"",
+    "protocol=\"grouped\"",
+    "epochs=20",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"bioclip2\"",
+    "fold=1",
+    "seed=2",
+    "evals=[\"crossdomain\"]",
+    "img_size=224",
+    "lr_backbone=3e-05",
+    "variant=\"strip\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 8.15,
+  "gpu": 1
+ },
+ "14": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"main\"",
+    "protocol=\"grouped\"",
+    "epochs=20",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"bioclip2\"",
+    "fold=2",
+    "seed=2",
+    "evals=[\"crossdomain\"]",
+    "img_size=224",
+    "lr_backbone=3e-05",
+    "variant=\"plain\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 8.16,
+  "gpu": 0
+ },
+ "15": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"main\"",
+    "protocol=\"grouped\"",
+    "epochs=20",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"bioclip2\"",
+    "fold=2",
+    "seed=2",
+    "evals=[\"crossdomain\"]",
+    "img_size=224",
+    "lr_backbone=3e-05",
+    "variant=\"strip\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 8.21,
+  "gpu": 1
+ },
+ "16": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"main\"",
+    "protocol=\"grouped\"",
+    "epochs=20",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"bioclip2\"",
+    "fold=3",
+    "seed=2",
+    "evals=[\"crossdomain\"]",
+    "img_size=224",
+    "lr_backbone=3e-05",
+    "variant=\"plain\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 8.1,
+  "gpu": 0
+ },
+ "17": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"main\"",
+    "protocol=\"grouped\"",
+    "epochs=20",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"bioclip2\"",
+    "fold=3",
+    "seed=2",
+    "evals=[\"crossdomain\"]",
+    "img_size=224",
+    "lr_backbone=3e-05",
+    "variant=\"strip\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 8.16,
+  "gpu": 1
+ },
+ "18": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"main\"",
+    "protocol=\"grouped\"",
+    "epochs=20",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"bioclip2\"",
+    "fold=4",
+    "seed=2",
+    "evals=[\"crossdomain\"]",
+    "img_size=224",
+    "lr_backbone=3e-05",
+    "variant=\"plain\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 7.95,
+  "gpu": 0
+ },
+ "19": {
+  "args": [
+   [
+    "src.train",
+    "--set",
+    "exp=\"main\"",
+    "protocol=\"grouped\"",
+    "epochs=20",
+    "batch_size=32",
+    "workers=3",
+    "backbone=\"bioclip2\"",
+    "fold=4",
+    "seed=2",
+    "evals=[\"crossdomain\"]",
+    "img_size=224",
+    "lr_backbone=3e-05",
+    "variant=\"strip\""
+   ]
+  ],
+  "rc": 0,
+  "minutes": 8.0,
+  "gpu": 1
+ }
+}
