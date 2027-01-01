@@ -1,0 +1,13 @@
+backbone,model,measure,median,min,max,mean
+convnext_tiny,plain,off2,11.0,10.0,13.0,10.96
+convnext_tiny,plain,betle_ratio,2.1875,1.5625,3.1339,2.2464
+convnext_tiny,plain,betle_wrong,0.6559,0.5771,0.7262,0.6508
+convnext_tiny,plain,absent_species,0.1995,0.1355,0.2505,0.1936
+convnext_tiny,strip,off2,5.0,3.0,9.0,5.0
+convnext_tiny,strip,betle_ratio,2.1607,1.3482,3.4464,2.1964
+convnext_tiny,strip,betle_wrong,0.5868,0.4722,0.728,0.601
+convnext_tiny,strip,absent_species,0.265,0.2255,0.332,0.2667
+bioclip2,plain,off2,2.0,2.0,3.0,2.0667
+bioclip2,plain,betle_ratio,1.0714,1.0089,1.2232,1.0821
+bioclip2,plain,betle_wrong,0.1092,0.0619,0.2044,0.1148
+bioclip2,plain,absent_species,0.1095,0.0945,0.1315,0.1097

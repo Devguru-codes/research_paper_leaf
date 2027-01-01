@@ -1,26 +1,24 @@
 \section{Introduction}
 \label{sec:intro}
 
-Models that identify plants from photographs can support ecological surveys and the safe use of medicinal plants, provided that they work where the
-photographs are taken. Reviews of the field name the mismatch between training images and field conditions as a main open problem~\citep{waldchen2018trends,waldchen2018ml}. Mistakes can be costly,
+Models that identify plants from photographs can support ecological surveys and the safe use of medicinal plants, provided that they work where the photographs are taken. Records that carry the wrong species name bias occupancy and activity estimates unless the model accounts for them~\citep{royle2006false,miller2011improving,wright2020modelling}. Reviews of the field name the mismatch between training images and field conditions as a main open problem~\citep{waldchen2018trends,waldchen2018ml}. Mistakes can be costly,
 because a remedy may be confused with a toxic look-alike such as \textit{Nerium oleander}, whose ingestion can be fatal~\citep{farkhondeh2020oleander}.
 Published networks reach 98.9--99.1\% accuracy on the medicinal-leaf benchmark studied here~\citep{ffncacnn2025,hajam2023ensemble}
 and 97.5\% on a related 40-species collection~\citep{roopashree2021deepherb}. These figures come from
-single leaves photographed on white backgrounds, typically with random image-level splits. They say little
-about phone photographs of the same species against soil, tiles or cloth (\cref{fig:examples}).
+single leaves photographed on white backgrounds, typically with random image-level splits. They say little about photographs of the same species against soil, tiles or cloth (\cref{fig:examples}).
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_examples.pdf}
 \caption{Training and test images. Top: studio photographs (Medicinal Leaf Dataset; last column: LeafSnap30 laboratory photograph).
-Middle: phone photographs, cropped around the leaf that our masker finds; parts of the crop outside the photograph are white. Bottom: the
-same crops with the background whitened. Column 4: a species whose phone photographs show different leaves from the studio ones. Column 5: one of the
-7.5\% of masks that miss a large part of the leaf. Images: CC BY 4.0~\citep{roopashree2020dataset,pushpa2023dimpsar,leafsnap30}.}
+Middle: phone photographs, cropped around the leaf that our masker (LeafSnap30: a background-colour mask) finds; parts of the crop outside the photograph are white. Bottom: the
+same crops with the background whitened. Column 4: a species whose phone photographs show different leaves from the studio ones. Columns 3 and 5: masks that miss a large part of the leaves. Images: CC BY 4.0~\citep{roopashree2020dataset,pushpa2023dimpsar,leafsnap30}.}
 \label{fig:examples}
 \end{figure*}
 
 For plant disease, the gap between the two settings is well documented. A model trained on laboratory images fell from 99.4\% to about 31\% on images taken under other
-conditions~\citep{mohanty2016plantvillage}, and the background alone reveals much of the label~\citep{noyan2022plantvillagebias,barbedo2018factors}. For species identification, Leafsnap
+conditions~\citep{mohanty2016plantvillage}, and the background alone reveals much of the label~\citep{noyan2022plantvillagebias,barbedo2018factors}. Camera-trap classifiers likewise lose accuracy at locations that were not in the training
+data~\citep{beery2018terra}. For species identification, Leafsnap
 and PlantCLEF pair laboratory or herbarium images with field photographs~\citep{kumar2012leafsnap,goeau2020plantclef,goeau2021plantclef}, and \citet{rzanny2017acquiring} measured directly how the way
 a leaf is photographed affects recognition. The study closest to ours in data is Herbify~\citep{sheth2025herbify}. It merges the phone photographs we use with a studio dataset before splitting them, so it does not
 measure transfer from one source to the other. We found no study that trains on the Medicinal Leaf Dataset and tests on photographs taken outside the studio.
@@ -37,11 +35,11 @@ pre-trained on many organisms, such as BioCLIP~2~\citep{stevens2024bioclip,gu202
 We tested these ideas with a series of matched models that share backbone, data and training and add one or two components at a time. We make three contributions.
 \begin{enumerate}
 \item A controlled study of studio-to-phone transfer on five backbones, with up
-  to 5 folds $\times$ 5 seeds and correction for multiple tests. It separates the effects of
-  mid-level features, leaf location, a deeper head, local pooling and measured geometry, compares them with strong augmentation and MixStyle, and includes a pre-registered
-  replication on a second pair of datasets.
+  to 5 folds $\times$ 5 seeds and correction for multiple tests. It separates the effects of mid-level features, leaf location, a deeper head, local pooling and measured geometry, compares them with strong augmentation and MixStyle, and includes a pre-registered replication on a second pair of datasets. For geometry the result is negative: \emph{sweep-valuation attention} (\SVA{}), a module that attaches local area and
+  boundary-length measurements to image tokens, did not detectably improve transfer over the same tokens without measurements.
+\item An analysis of what the remaining errors do to ecological estimates. Simulated surveys built from the saved predictions show how misidentification distorts species composition and
+  site occupancy, and how far a small labelled field sample can correct it.
 \item A leakage-audited protocol and test sets: groups of duplicated and re-shot studio leaves, a mapping of 20
   DIMPSAR species to the Medicinal Leaf Dataset, and a list of duplicated and contradictorily labelled phone photographs in LeafSnap30.
-\item A negative result on measured geometry. \emph{Sweep-valuation attention} (\SVA{}), a module that attaches local area and
-  boundary-length measurements to image tokens, did not detectably improve transfer over the same tokens without measurements.
+
 \end{enumerate}

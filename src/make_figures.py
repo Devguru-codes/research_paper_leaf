@@ -193,18 +193,21 @@ def tab_ablations(df, out):
 
 
 def tab_strongaug(df, out):
-    """Standard vs strong (background-composite + blur/noise) augmentation, ConvNeXt-T, same seeds."""
-    d = df[(df.backbone == "convnext_tiny") & (df.protocol == "grouped") & (df.rot_aug == True)]  # noqa: E712
-    strong = d[d.exp == "strongaug"]
-    std = d[(d.exp == "main") & d.seed.isin(strong.seed.unique())]
+    """Standard vs strong (background-composite + blur/noise) augmentation, same seeds."""
+    d = df[(df.protocol == "grouped") & (df.rot_aug == True)]  # noqa: E712
+    d = d[d.seed.isin(d[d.exp == "strongaug"].seed.unique())]
     cols = [("corruptions.mean_corrupted_acc", "MedLeaf-C"), ("crossdomain.masked.acc20", "Field (mask)"),
             ("crossdomain.raw.acc20", "Field (raw)")]
-    lines = ["\\begin{tabular}{ll" + "c" * len(cols) + "}", "\\toprule",
-             "Training & Model & " + " & ".join(n for _, n in cols) + " \\\\", "\\midrule"]
-    for aug, g in [("standard", std), ("strong augmentation", strong), ("MixStyle", d[d.exp == "mixstyle"])]:
-        for j, m in enumerate(m for m in ["plain", "patchpool", "maskpool", "strip", "sva"] if (g.model == m).any()):
+    lines = ["\\begin{tabular}{lll" + "c" * len(cols) + "}", "\\toprule",
+             "Backbone & Training & Model & " + " & ".join(n for _, n in cols) + " \\\\", "\\midrule"]
+    for bb, aug, exp in [("ConvNeXt-T", "standard", "main"), ("", "strong augmentation", "strongaug"), ("", "MixStyle", "mixstyle"),
+                         ("ViT-S/16", "standard", "main"), ("", "strong augmentation", "strongaug")]:
+        key = {v: k for k, v in BACKBONES}[bb] if bb else key
+        g = d[(d.exp == exp) & (d.backbone == key)]
+        full = [m for m in ["plain", "patchpool", "maskpool", "strip", "sva"] if g[g.model == m].seed.nunique() == 3]
+        for j, m in enumerate(full):
             h = g[g.model == m]
-            lines.append((aug if j == 0 else "") + f" & {LABEL[m]} & "
+            lines.append((bb if j == 0 else "") + " & " + (aug if j == 0 else "") + f" & {LABEL[m]} & "
                          + " & ".join(fmt((h[h.seed == 0] if c == MEDLEAF else h)[c]) for c, _ in cols) + " \\\\")
         lines.append("\\midrule")
     lines[-1] = "\\bottomrule"

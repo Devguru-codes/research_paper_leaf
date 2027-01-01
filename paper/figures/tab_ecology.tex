@@ -1,0 +1,17 @@
+\begin{tabular}{lcccccccc}
+\toprule
+ & & \multicolumn{4}{c}{Error in species composition (Bray--Curtis)} & Counts off & \multicolumn{2}{c}{Species-by-site records} \\
+\cmidrule(lr){3-6}\cmidrule(lr){8-9}
+Model & Accuracy & Uncorrected & 5 labelled & 10 labelled & Rates known & $>2\times$ & Share of sites & False \\
+\midrule
+Correct names & 100 & 0 & -- & -- & -- & 0 & 29 & 0 \\
+All species equally common & -- & 0.37 & -- & -- & -- & -- & -- & -- \\
+\midrule
+ConvNeXt-T plain & 33.6 & 0.44 [0.29, 0.60] & 0.47 & 0.44 & 0.24 & 60 & 45 & 56 \\
+ConvNeXt-T strip pooling & 46.8 & 0.35 [0.21, 0.50] & 0.39 & 0.37 & 0.18 & 43 & 46 & 51 \\
+ConvNeXt-T strip pooling, strong aug. & 53.4 & 0.29 [0.18, 0.42] & 0.35 & 0.32 & 0.15 & 35 & 47 & 49 \\
+ViT-S/16 plain & 59.5 & 0.30 [0.17, 0.45] & 0.34 & 0.32 & 0.16 & 37 & 44 & 46 \\
+ViT-S/16 mask pooling & 66.0 & 0.25 [0.14, 0.39] & 0.30 & 0.27 & 0.13 & 28 & 43 & 41 \\
+BioCLIP~2 plain & 81.1 & 0.16 [0.07, 0.29] & 0.18 & 0.17 & 0.09 & 16 & 37 & 30 \\
+\bottomrule
+\end{tabular}

@@ -118,7 +118,7 @@ All properties used in \cref{sec:sva,app:sva} are checked by automated tests tha
 \end{itemize}
 
 \section{Species and taxonomy}
-\Cref{tab:taxonomy} lists the species, their families and the number of images.
+\Cref{tab:taxonomy} lists the species, their families and the number of images. Species names follow the dataset; \textit{Plectranthus amboinicus} is now often placed in \textit{Coleus}.
 \begin{table}[H]
 \centering
 \caption{The 30 species (APG~IV order and family) and the number of images after de-duplication.}
@@ -159,7 +159,7 @@ is unrelated to leaf share (Spearman $\rho=-0.14$, $p=0.57$).}
 \centering
 \caption{Parameters, GFLOPs (one image at training resolution) and median batch-1 latency on a laptop
 RTX~3050 GPU and on CPU. GFLOPs count a multiply-add as two operations and were counted in the CPU runs; fused attention on the GPU is counted differently (up to 7 GFLOPs more for ViT-S). Mask pooling and strip pooling add less than 1\% GFLOPs and
-2--5\,ms on the GPU; the sweep-based models
+1--5\,ms on the GPU; the sweep-based models
 cost up to about twice the latency of the plain model.}
 \label{tab:cost}
 \scriptsize
@@ -188,7 +188,7 @@ with \SVA{} on the same runs. Rotation is evaluated on seed 0 only.}
 
 \section{Corruptions and cue conflict}
 \label{app:corr}
-On MedLeaf-C (\cref{fig:corruptions}) the ConvNeXt-T models with an extra branch are more accurate than plain (seed 0: plain 81.1\%,
+On MedLeaf-C (\cref{fig:corruptions}) the ConvNeXt-T models with a patch-feature branch (models 2--6) are more accurate than plain (seed 0: plain 81.1\%,
 patch pooling 84.3\%, mask pooling 84.7\%, strip 87.6\%, \SVA{} 88.6\%, slab-only 89.4\%). The gains come from noise, blur, JPEG and low-resolution corruptions, whereas all models are near ceiling under colour, occlusion and background corruptions. On the other backbones all variants are within about one point.
 
 This comparison favours the mask-based models, because under corruption they receive the \emph{true} leaf mask, while the plain and patch-pooling models receive none. The mask-free part of the gain, patch
@@ -207,17 +207,20 @@ models receive the true leaf mask under corruption.}
 
 \section{Topology sensitivity}
 \label{sec:topo}
-The topology-destruction probe compares edits that change the blade's Euler characteristic (three
+The topology-destruction probe asks whether a model notices holes in the blade. It compares edits that change the blade's Euler characteristic (three
 interior holes, $\Delta\chi=-3$) with edits that remove the same area from the margin ($\Delta\chi=0$).
-The two edit types are not perceptually identical (median LPIPS 0.054 vs.\ 0.030), so we compare them
-only within LPIPS strata that contain both (10 quantile bins, at least five edits of each kind) and
+The holes are the more visible edit (median LPIPS 0.054 vs.\ 0.030). We therefore compare the two types
+only within LPIPS strata that contain both (10 quantile bins, at least five edits of each kind). We
 report the stratum-weighted log-ratio of the prediction change (KL divergence),
 $\log(\mathrm{KL}_{\text{holes}}/\mathrm{KL}_{\text{bites}})$, with a bootstrap 95\% interval
-(\cref{tab:topo}). Every ImageNet ConvNeXt-T and ViT-S model but one responds \emph{less} to holes than to
-margin bites, even though the holes are the more visible edit. The exception is the Euler-token variant of \SVA{} ($+0.73$ [$+0.54$, $+0.96$]), so the choice of token changes what a model is sensitive to; a token that adds area and perimeter to the Euler
-characteristic does not have this effect ($-1.67$ [$-1.90$, $-1.39$]). BioCLIP~2 responds more to holes for every variant ($+1.3$ to
-$+1.6$), but within the strata the holes are still the slightly stronger edit (median LPIPS 0.037--0.045 vs.\ 0.030). This imbalance
-works against the negative ratios of the other backbones, but may explain part of the positive ones, so we do not conclude that BioCLIP~2 is sensitive to topology as such. A suitable token can thus make a model sensitive to topology, but this did not help species transfer (\cref{sec:abl}). We draw no conclusion from edits of the venation, because they could not be matched perceptually (only 25\% of vein edits fall inside the LPIPS range of their controls).
+(\cref{tab:topo}).
+
+Every ImageNet ConvNeXt-T and ViT-S model but one nevertheless responds \emph{less} to holes than to margin bites. The exception is the Euler-token variant of \SVA{} ($+0.73$ [$+0.54$, $+0.96$]). A token that adds area and perimeter to the Euler
+characteristic does not have this effect ($-1.67$ [$-1.90$, $-1.39$]). The choice of token can thus make a model sensitive to topology, but this did not help species transfer (\cref{sec:abl}).
+
+BioCLIP~2 responds more to holes for every variant ($+1.3$ to
+$+1.6$). Within the strata, however, the holes are still the slightly stronger edit (median LPIPS 0.037--0.045 vs.\ 0.030). This imbalance
+works against the negative ratios of the other backbones but may explain part of the positive ones, so we do not conclude that BioCLIP~2 is sensitive to topology as such. We also draw no conclusion from edits of the venation, because they could not be matched perceptually (only 25\% of vein edits fall inside the LPIPS range of their controls).
 
 \begin{table}[H]
 \centering
@@ -235,7 +238,7 @@ Negative: the model reacts more to margin geometry than to topology.}
 \begin{table}[H]
 \centering
 \caption{Robustness of the raw-photograph contrasts (ConvNeXt-T, accuracy points). 18 species: without
-\textit{S.\ cumini} and \textit{N.\ arbor-tristis}, whose field leaves look unlike the studio leaves. Species as the unit:
+\textit{S.\ cumini} and \textit{N.\ arbor-tristis}, whose field leaves look unlike the studio leaves. Repeated shots once: every group of consecutive look-alike photographs (thumbnail correlation of at least 0.6; 1{,}182 groups, an estimate) has the same total weight. Species as the unit:
 $t$-interval over 20 per-species differences, and the range of the mean difference when any one species is removed. Seeds as the unit:
 $t$-interval over seed means (5 seeds). Intervals are not corrected for multiple tests.}
 \label{tab:robust}
@@ -255,7 +258,7 @@ Terms are listed in \cref{tab:terms}.
 \small
 \begin{tabular}{@{}p{0.2\linewidth}p{0.75\linewidth}@{}}
 \toprule
-Studio / field & Leaves photographed on a white background / with a phone elsewhere (picked leaves, not leaves on the plant) \\
+Studio / field & Leaves photographed on a white background / with a phone elsewhere (mostly picked leaves) \\
 Raw / masked & Field photographs with the background kept / whitened with the predicted leaf mask \\
 Patch, token & A small square of the image as seen by the network; a feature vector that summarises one or more patches \\
 Token head & Tokens for parts of the leaf, followed by a small transformer (models 4--6; the control, 8, keeps the transformer but not the parts) \\
@@ -297,7 +300,7 @@ centre is lossless, and resized to $448^2$ (training input $384^2$). Vein pseudo
 multiscale Sato ridge responses on CLAHE-normalised luminance inside the eroded mask.
 
 \paragraph{Cross-domain test set.} For transfer to field photographs we use DIMPSAR~\citep{pushpa2023dimpsar}
-(CC BY 4.0), whose single-leaf subset was captured with smartphones. The photographs show picked leaves, mostly one per image, on varied surfaces (walls, paper, tiles, soil, cloth); none shows a leaf on the plant. We mapped the vernacular folder names to species and checked them visually. Twenty species overlap ours. Kannada \emph{Arali} denotes \textit{Ficus religiosa} (peepal), not
+(CC BY 4.0), whose single-leaf subset was captured with smartphones. The photographs show mostly picked leaves, usually one per image, on varied surfaces (walls, paper, tiles, soil, cloth); a few show several leaves, a compound leaf or leaves still on the tree. We mapped the vernacular folder names to species and checked them visually. Twenty species overlap ours. Kannada \emph{Arali} denotes \textit{Ficus religiosa} (peepal), not
 \textit{Nerium oleander}. Leaves are localised with our own masker, a ConvNeXt-T feature pyramid network trained only on
 our leaves composited onto images of the Describable Textures Dataset~\citep{cimpoi2014dtd} and procedural backgrounds; no
 third-party segmentation model is used. The masker defines the field test set for every model: each
@@ -322,32 +325,44 @@ horizontal flips and mild colour jitter, applied jointly to image, mask and vein
 early stopping or test-time augmentation is used. Runs use Kaggle T4 GPUs.
 
 \paragraph{Runs.} All splits are grouped stratified 5-fold cross-validation over the de-duplicated,
-leaf-grouped data (\cref{sec:data}). For ConvNeXt-T, plain, patch pooling, mask pooling, strip, slab-only, \SVA{},
-global fusion and the leaf-token control are trained with 5 seeds per fold (25 runs each); seeds 3--4 of the control were added later.
-The field test is run on all seeds. MedLeaf-C is reported for seed 0, the only seed for which every model of the main
-study has it, and the other probes were run on seed 0. EfficientNet-B0 uses 3 seeds per fold. ViT-S,
-BioCLIP~2 and DINOv2 ViT-S/14 were first run with one seed per fold. We later added seeds 1 and 2 for plain and strip pooling (60 runs, field test only), with
-the contrast strip minus plain fixed before these runs but after the seed-0 results were known. On masked photographs this contrast is $-0.7$ [$-3.6$, $+2.2$] on ViT-S, $+1.0$ [$-1.2$, $+3.2$] on DINOv2 and
-$+0.3$ [$-1.7$, $+2.3$] on BioCLIP~2 (raw: main text). Two further ConvNeXt-T arms test whether the effects
-depend on augmentation. \emph{Without rotation augmentation}: plain, strip, slab-only and \SVA{}
-(5 seeds) and mask pooling (3 seeds). \emph{Strong augmentation}: plain, patch pooling, mask pooling, strip and
-\SVA{}, 3 seeds, with background compositing ($p=0.8$), Gaussian blur ($p=0.3$) and Gaussian noise ($p=0.3$) on top of the standard augmentation. Compositing replaces the white background
-by a random procedural texture, blended through the slightly eroded mask. A \emph{learning-rate check} retrains
-plain and strip pooling (seed 0, 5 folds) at half and twice the ConvNeXt-T backbone learning rate, and a \emph{vein-loss check} retrains the same two without the
-auxiliary vein loss. As a published domain-generalisation method we add MixStyle~\citep{zhou2021mixstyle}, which mixes the feature statistics of
-training images, to plain and strip pooling (3 seeds; after the first two backbone stages, with the authors' default settings and no tuning). Three
-\emph{frozen-feature baselines} use the same folds and field photographs without fine-tuning: a DeepHerb-style
+leaf-grouped data (\cref{sec:data}). On ConvNeXt-T we train plain, patch pooling, mask pooling, strip, slab-only, \SVA{},
+global fusion and the leaf-token control with 5 seeds per fold (25 runs each); seeds 3--4 of the control were added later.
+EfficientNet-B0 uses 3 seeds per fold. Within the training part of each fold, a group-aware stratified sixth
+(240--245 of about 1{,}460 images) is held out. The fine-tuned models neither train on it nor are selected on it; the frozen-feature classifiers choose their regularisation on it and are then refitted on the whole training part. The field test is run on all seeds. MedLeaf-C is reported for seed 0, the only seed for which every model of the main
+study has it, and the other probes were run on seed 0.
+
+ViT-S, BioCLIP~2 and DINOv2 ViT-S/14 were first run with one seed per fold. We later added seeds 1 and 2 for plain and strip pooling (60 runs, field test only). We fixed
+the contrast strip minus plain before these runs, but after the seed-0 results were known. The main text gives this contrast on raw photographs. On masked photographs it is $-0.7$ [$-3.6$, $+2.2$] on ViT-S, $+1.0$ [$-1.2$, $+3.2$] on DINOv2 and
+$+0.3$ [$-1.7$, $+2.3$] on BioCLIP~2.
+
+Last, we trained 60 more ViT-S models (5 folds $\times$ 3 seeds, field test only): patch and mask pooling with standard augmentation, and plain and strip pooling with strong augmentation. We fixed the comparisons before these runs, but after the results above were known: mask minus patch pooling,
+strong minus standard augmentation for plain, and strip minus plain with strong augmentation. We report them whatever the outcome and without correction for multiple tests. The three main differences on raw photographs also hold with the 20 species as the unit of analysis:
+mask minus patch pooling $+2.9$ [$+1.0$, $+4.8$], strip minus mask pooling $-4.4$ [$-7.4$, $-1.4$], and strong minus standard augmentation $+4.9$ [$+1.4$, $+8.4$]. When repeated shots of a leaf count once, they are $+3.8$, $-3.5$ and $+3.9$ points.
+
+Two further sets of ConvNeXt-T runs test whether the effects
+depend on augmentation. \emph{Without rotation augmentation} we train plain, strip, slab-only and \SVA{}
+(5 seeds) and mask pooling (3 seeds). With \emph{strong augmentation} we train plain, patch pooling, mask pooling, strip and
+\SVA{} (3 seeds), adding background compositing ($p=0.8$), Gaussian blur ($p=0.3$) and Gaussian noise ($p=0.3$) to the standard augmentation. Compositing replaces the white background
+by a random procedural texture, blended through the slightly eroded mask.
+
+Three further checks use plain and strip pooling only. The \emph{learning-rate check} retrains
+them (seed 0, 5 folds) at half and twice the ConvNeXt-T backbone learning rate, and the \emph{vein-loss check} (same runs) without the
+auxiliary vein loss. The third adds MixStyle~\citep{zhou2021mixstyle}, a published domain-generalisation method that mixes the feature statistics of
+training images (3 seeds; after the first two backbone stages, with the authors' default settings and no tuning).
+
+Three \emph{frozen-feature baselines} use the same folds and field photographs without fine-tuning: a DeepHerb-style
 classifier (ImageNet Xception features with an RBF-SVM~\citep{roopashree2021deepherb}), BioCLIP~2 features with a linear classifier, and
-BioCLIP~2 zero-shot, i.e.\ choosing the species whose name (``a photo of \textit{species}'') matches the image best. The
-LeafSnap30 replication and its runs are described in \cref{sec:leafsnap}.
+zero-shot BioCLIP~2, which chooses the species whose name (``a photo of \textit{species}'') matches the image best. On a 26-class, low-resolution
+version of our training set, the BioCLIP~2 model card reports 57.8\% zero-shot accuracy. \Cref{sec:leafsnap} describes the
+LeafSnap30 replication and its runs.
 
 \paragraph{Statistics.} The primary outcome is 20-way accuracy on raw DIMPSAR field photographs; the
 masked photographs are the secondary outcome. Each contrast is the mean difference over matched
 fold--seed runs, with a 95\% interval from the Nadeau--Bengio corrected resampled
 $t$-test~\citep{nadeau2003inference} (test/train ratio $0.3$, the actual ratio of test to training images in
 our folds). That correction was derived for cross-validation test folds, whereas our field photographs are one fixed set, and
-seeds repeated on the same fold are not independent replicates. We therefore add further checks (\cref{tab:robust}):
-$t$-intervals over the 20 per-species differences, which ask whether an effect extends to other species; $t$-intervals over the five seed means; and leaving out one species at a
+seeds repeated on the same fold are not independent replicates. We therefore add further checks (\cref{tab:robust}). $t$-intervals over the 20 per-species differences
+ask whether an effect extends to other species. We also give $t$-intervals over the five seed means and leave out one species at a
 time.
 
 The DIMPSAR results are exploratory. Before the main study, pilot runs on one or two folds had
@@ -406,39 +421,40 @@ there are none. On this dataset the leak does not measurably inflate accuracy. A
 reproduction (Xception features with an RBF-SVM~\citep{roopashree2021deepherb}) reaches
 $98.5\pm0.9\%$ with random splits and $98.4\pm0.7\%$ with grouped splits. The dual-branch RGB +
 vein-skeleton baseline~\citep{dualbranch2026} reaches 99.95\% under both, and our plain and \SVA{}
-models reach 100\% under random splits as under grouped ones. The grouped protocol removes this leak, but we find no evidence that it inflated earlier studio results.
+models reach 99.9--100\% under both. The grouped protocol removes this leak, but we find no evidence that it inflated earlier studio results.
 
 \section{Relation to earlier work}
 \label{app:related}
-\paragraph{Medicinal leaf identification.} Work on Indian medicinal leaves has moved from
-hand-crafted shape, colour and texture descriptors to transfer learning. DeepHerb classified Xception
-features with neural networks and SVMs and reported 97.5\% on 40 species~\citep{roopashree2021deepherb}; later
-feature-fusion and ensemble models report 98.9--99.1\% on the dataset we use~\citep{ffncacnn2025,hajam2023ensemble},
+\paragraph{Medicinal leaf identification.} Early work on Indian medicinal leaves used
+hand-crafted shape, colour and texture descriptors; later work uses transfer learning. DeepHerb classified Xception
+features with neural networks and SVMs and reported 97.5\% on 40 species~\citep{roopashree2021deepherb}.
+Feature-fusion and ensemble models report 98.9--99.1\% on the dataset we use~\citep{ffncacnn2025,hajam2023ensemble},
 typically with random image-level splits. The network closest to our biological motivation has two branches, one on the RGB image and one on skeletonised veins, joined by late concatenation~\citep{dualbranch2026}. A cascaded
 taxonomic classifier targets open-world medicinal plants~\citep{openworld2025medicinal}. Reviews name the mismatch between training images and field conditions as a main open problem of automated
 plant identification~\citep{waldchen2018trends,waldchen2018ml}.
 
-\paragraph{Euler characteristic transforms.} The ECT and the persistent homology transform encode a
-shape through sublevel-set topology along all directions~\citep{turner2014pht}. DECT makes the ECT
-differentiable by sigmoid relaxation and learns directions end-to-end~\citep{roell2024dect}. WECT
+\paragraph{Euler characteristic transforms.} The Euler characteristic transform (ECT) and the persistent homology transform encode a
+shape through its sublevel-set topology along all directions~\citep{turner2014pht}. DECT makes the ECT
+differentiable by sigmoid relaxation and learns the directions end-to-end~\citep{roell2024dect}, and WECT
 weights cells by image intensity~\citep{cisewski2023wect}. \citet{blaser2026encoding} encode the ECT as
-per-direction token sequences, including convolutional and complex-valued variants that are
+per-direction token sequences, with convolutional and complex-valued variants that are
 equivariant to planar rotations. For plants, \citet{ayub2026ectplants} show that ECT
 images of \emph{blade contours} classify complex leaf shapes and even predict venation from blade
-geometry. Their ECT is computed on the outline only; venation is a
-prediction target, and appearance is not used. We build on DECT's relaxation and on these encodings.
-We do not claim weighted, tokenised or rotation-equivariant ECTs, or ECTs of leaves, as contributions.
+geometry. They compute the ECT on the outline only, treat venation as a
+prediction target and do not use appearance. We build on DECT's relaxation and on these encodings, and
+do not claim weighted, tokenised or rotation-equivariant ECTs, or ECTs of leaves, as contributions.
 
-\paragraph{Topology meets attention.} Topological summaries have been fused with deep features as global descriptors~\citep{phgnet2023,tdavit2026,shah2026graphformer}, through
-cross-attention~\citep{gu2026multifiltration}, as token sequences~\citep{uddin2026topoformer} or as biases on attention~\citep{faghihi2026topoattn}. These methods do not tie the place where the visual model looks to the place where the topology was measured. In \SVA{} each slab yields both a measurement and the image region its token attends to. Our controls separate
+\paragraph{Topology and attention.} Earlier networks fuse topological summaries with deep features as global descriptors~\citep{phgnet2023,tdavit2026,shah2026graphformer}, through
+cross-attention~\citep{gu2026multifiltration}, as token sequences~\citep{uddin2026topoformer} or as biases on attention~\citep{faghihi2026topoattn}. In these methods the topology may be measured in one place while the visual model looks at another. In \SVA{} each slab yields both a measurement and the image region its token attends to. Our controls separate
 these ingredients, and we find no detectable benefit of the measurements.
 
 \paragraph{Intrinsic volumes and directional pooling.} Area, boundary length and Euler characteristic
 (the planar intrinsic volumes, or Minkowski functionals) are classical morphological descriptors with
-efficient digital estimators~\citep{mecke1994,legland2007minkowski}, and the perimeter of a planar shape
-can be recovered from its ECT~\citep{gacias2026convexect}; by Hadwiger's theorem they span the
-continuous motion-invariant valuations of convex bodies~\citep{hadwiger1957,klain1997}. We use them as filtration increments along a sweep instead of global descriptors, and do not claim them as new features. Strip
-pooling~\citep{hou2020strip} and axial attention aggregate features along image rows and columns.
+efficient digital estimators~\citep{mecke1994,legland2007minkowski}. By Hadwiger's theorem they span the
+continuous motion-invariant valuations of convex bodies~\citep{hadwiger1957,klain1997}, and the perimeter of a planar shape
+can be recovered from its ECT~\citep{gacias2026convexect}. We use them as filtration increments along a sweep instead of global descriptors, and do not claim them as new features.
+
+Strip pooling~\citep{hou2020strip} and axial attention aggregate features along image rows and columns.
 Our strip model takes only the row and column averages from the original segmentation module and uses them as tokens of a small transformer. Unlike the slabs of \SVA{}, its strips are fixed to the image axes, carry no measured
 geometry and are not defined by a filtration of the object.
 
@@ -448,16 +464,13 @@ another) and add a topology-destruction probe to test what the models rely on.
 
 \section{Further field results}
 \label{app:further}
-\paragraph{Role of the background.} The background explains only part of the gain: strip pooling still beats plain by $7.2$ points when it
-is whitened. The deeper head helps mostly when the background is present (its gain is $2.8$ [$+0.2$, $+5.4$] points larger on raw than on masked
-photographs; unplanned, uncorrected). All models with a token head score 3--5 points \emph{higher} with the background kept than whitened, while plain
-scores $1.6$ lower. Errors of our masks do not seem to explain this:
-on the 182 sampled photographs whose mask was graded correct (\cref{sec:data}), strip pooling still scores 46.5\% with and 42.7\% without the background.
+\paragraph{Role of the background.} Strip pooling still beats plain by $7.2$ points when the background is whitened, so the background explains only part of the gain. The deeper head helps mostly when the background is present: its gain is $2.8$ [$+0.2$, $+5.4$] points larger on raw than on masked
+photographs (unplanned, uncorrected). With the background kept, all models with a token head score 3--5 points \emph{higher} than with it whitened, while plain
+scores $1.6$ lower. 
 
 \paragraph{Other units of analysis} (\cref{tab:robust}). The gains over plain and the leaf-location effect hold with species or seeds as the unit
-of analysis, without the two species whose field leaves look different, and whichever species is left out (strip pooling vs.\
-plain: at least $+12.0$). The token head is less certain across species: strip pooling keeps its advantage over
-mask pooling, and slab-only just does ([$+0.1$, $+7.4$]). Counting the 118 excluded photographs as errors lowers every model but keeps their order (plain 31.7\%, mask
+of analysis, without the two species whose field leaves look different, whichever species is left out (strip pooling vs.\ plain: at least $+12.0$), and when repeated shots count once, which changes no contrast by more than 0.6 points. The result does not depend on how compound leaves were photographed either: without the four compound-leaved species (\textit{Azadirachta}, \textit{Moringa}, \textit{Murraya}, \textit{Pongamia}), strip pooling beats plain by $+14.1$ [$+11.0$, $+17.2$]. The token head is less certain across species, where strip pooling keeps its advantage over
+mask pooling and slab-only just does ([$+0.1$, $+7.4$]). Counting the 118 excluded photographs as errors lowers every model but keeps their order (plain 31.7\%, mask
 pooling 38.9\%, strip pooling 44.2\%, BioCLIP~2 76.6\%). Scored over all 30 classes instead of the 20 that occur, ConvNeXt-T loses 4--7 points and the
 models with a token head stay ahead (plain 30.0\%, mask pooling 35.0\%, strip pooling 39.5\%, slab-only 39.8\%, \SVA{}
 40.5\%).
@@ -470,15 +483,14 @@ strip pooling 42.9\%). The correct species is among the first three in 56\% of t
 Mean confidence is close to accuracy for most ConvNeXt-T models (calibration error 5--7 points), while \SVA{} and especially BioCLIP~2 are under-confident (13 and 29 points).
 
 \paragraph{MixStyle} (3 seeds; \cref{tab:strongaug}). MixStyle, used with its default settings, raises plain by $5.7$ points [$+4.1$, $+7.4$] on raw photographs
-(15/15), to 39.3\%. Strip pooling trained with it reaches 50.3\%, $11.1$ points [$+7.2$, $+15.0$] above plain with MixStyle (15/15), and $2.5$ points [$-0.2$, $+5.2$] above strip pooling
+(15/15), to 39.3\%. Strip pooling trained with it reaches 50.3\%, $11.1$ points [$+7.2$, $+14.9$] above plain with MixStyle (15/15), and $2.5$ points [$-0.2$, $+5.2$] above strip pooling
 without it (13/15). On masked photographs the three differences are $+4.5$, $+5.9$ and $+2.5$ points. For plain, MixStyle helps less than strong augmentation (difference $2.8$ [$0.0$, $+5.5$]; unplanned comparison). We did not combine the two.
 
 \paragraph{No rotation augmentation} (5 seeds, mask pooling 3). The models with a token head keep their gain: plain 32.1\%, slab-only 43.2\%, strip pooling 43.9\%, \SVA{} 45.5\% on raw
 photographs. Mask pooling adds $+8.2$ [$+4.5$, $+11.9$] over plain (15/15), and the token heads a further $+3.7$ to $+7.3$ (14--15/15). On rotated studio images they are also more
 robust than plain (worst-case accuracy 97.5--98.4\% vs.\ 93.2\%; \cref{fig:rotation}).
 
-\paragraph{Learning rate.} To check that plain was not under-tuned, we retrained plain and strip pooling (seed 0, 5 folds) at half and twice the backbone
-learning rate. Plain moves only from 34.0\% to 35.3\% across the three rates, and strip pooling beats it at each: $+13.5$, $+12.2$ and
+\paragraph{Learning rate.} This check (seed 0, 5 folds, half and twice the backbone learning rate) asks whether plain was under-tuned. Plain moves only from 34.0\% to 35.3\% across the three rates, and strip pooling beats it at each: $+13.5$, $+12.2$ and
 $+8.4$ points (5/5 folds each, corrected $p\le0.001$). The best plain setting (35.3\%) stays below the worst strip setting (43.7\%).
 
 \paragraph{Auxiliary vein loss.} Without this loss (seed 0, 5 folds), strip pooling beats plain by $+12.8$ [$+10.1$, $+15.4$] points on raw photographs
@@ -526,21 +538,22 @@ removing 212 exact duplicates of lab photographs. Unlike DIMPSAR, the field phot
 with little clutter. Masks for both sets come from a label-free background-colour mask that keeps the
 most leaf-coloured component; an automatic colour check flags 5.5\% of lab and 1.8\% of field masks,
 and on inspection the real failures are concentrated on needle-leaved species (\textit{Abies concolor},
-\textit{Cryptomeria japonica}) and lab photographs that include a colour chart. They were kept. Two details changed after registration, before any model was trained and without looking at results. First,
+\textit{Cryptomeria japonica}) and lab photographs that include a colour chart. They were kept. The registration states the four predictions and says that the contrasts and the Holm correction of the medicinal study would be applied unchanged. We did not follow this exactly. We report five of those contrasts, each on raw and masked photographs, as one family, and omit patch pooling minus plain and \SVA{} minus mask pooling. With all seven contrasts that
+these five models allow, in one or in two families, strip pooling minus plain on raw photographs remains the only significant one. Two details of the data preparation changed after registration, before any model was trained and without looking at results. First,
 the mask now keeps the most leaf-coloured component instead of the largest one, because inspection showed that the largest was often the colour chart. Second, folds are grouped by the leaf identifiers of the file
 names alone, because hash-based re-shot links merged unrelated leaves on these mostly blank frames.
 
 \paragraph{A correction to the field set.} After all runs were complete we found that the published field set contains
-exact copies: 360 of its 2{,}075 files repeat another file, and 66 photographs are filed under both \textit{Prunus
-sargentii} and \textit{Quercus muehlenbergii}, so that at least one of their labels is wrong. The registered analysis on all photographs
+exact copies: 360 of its 2{,}075 files repeat another file. In addition, 66 photographs are filed under both \textit{Prunus
+sargentii} and \textit{Quercus muehlenbergii}, so at least one of their labels is wrong. The registered analysis on all photographs
 is given in \cref{tab:leafsnap}; here we repeat it on the 1{,}647 distinct photographs without contradictory labels. No model was retrained.
 
 \paragraph{Corrected field set.} Without the copies and contradictory labels (\cref{tab:leafsnap_clean}) accuracies rise
 (plain 48.5\%, strip pooling 54.3\%, \SVA{} 53.4\%). Strip pooling beats plain by $5.8$ points (10/10, Holm $p<0.001$) and \SVA{} by $4.9$ (10/10, Holm $p=0.069$); leaf location stays
 small ($+1.0$) and strip minus mask pooling is $+3.2$ (Holm $p=0.20$). \SVA{} minus strip pooling is $-0.9$ [$-4.1$, $+2.3$], within the margin, but its equivalence test no longer passes ($p=0.087$).
 
-\paragraph{Extension to five seeds (not pre-registered).} Because ten runs could not resolve a
-3-point effect, we added seeds 2--4 afterwards. With 25 runs per model on the corrected set (\cref{tab:leafsnap_clean}; all photographs: \cref{tab:leafsnap_all}), strip pooling beats plain by $6.8$ points
+\paragraph{Extension to five seeds (not pre-registered).} Ten runs could not resolve a
+3-point effect, so we added seeds 2--4 afterwards. With 25 runs per model on the corrected set (\cref{tab:leafsnap_clean}; all photographs: \cref{tab:leafsnap_all}), strip pooling beats plain by $6.8$ points
 [$+4.7$, $+9.0$] and \SVA{} by $5.2$ [$+3.2$, $+7.1$]; leaf location adds $0.6$. Strip minus mask pooling is $+3.8$ [$+1.4$, $+6.3$] (24/25), now
 significant on the corrected set (Holm $p=0.025$) but not on all photographs ($+3.3$, Holm $p=0.21$). \SVA{} minus strip pooling is $-1.6$, with equivalence not shown.
 

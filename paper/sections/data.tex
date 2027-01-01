@@ -2,18 +2,17 @@
 \label{sec:data}
 
 \paragraph{Studio photographs.} The training images are the segmented subset of the Medicinal Leaf Dataset~\citep{roopashree2020dataset} (CC BY 4.0). It contains 1{,}835 photographs of
-single leaves on a white background, from 30 Indian medicinal species in 19 families, with 34--122 photographs per species (\cref{tab:taxonomy}).
-In an audit we found 10 pairs of identical files, which leaves 1{,}825 images, and 22 groups of images that show the same physical leaf more than once.
+single leaves on a white background, also taken with a phone (Samsung S9+), from 30 Indian medicinal species in 19 families, with 34--122 photographs per species (\cref{tab:taxonomy}).
+We call them studio photographs because of their controlled background, not because of the camera. In an audit we found 10 pairs of identical files, which leaves 1{,}825 images, and 22 groups of images that show the same physical leaf more than once.
 We used stratified 5-fold cross-validation that keeps these groups intact. With random splits, 1.4--3.0\% of the test images of each fold would leak, although we found no sign that this inflated studio
 accuracy (\cref{sec:leak}). Leaf masks come from thresholding the white background, and each image is cropped to a square centred on the leaf. \Cref{app:protocol} gives the
 audit criteria and the preprocessing.
 
 \paragraph{Phone photographs.} The test images are the single-leaf subset of DIMPSAR~\citep{pushpa2023dimpsar}
-(CC BY 4.0), taken with smartphones. They show picked leaves on varied surfaces (walls, paper, tiles, soil, cloth). We call them field photographs for short, although they do not show leaves on the plant. Twenty species overlap ours. To locate the leaves we trained our own masker, a segmentation network trained only on our studio leaves pasted onto textures~\citep{cimpoi2014dtd} and procedural backgrounds. The masker defines the test set for every model, because each
+(CC BY 4.0), taken with smartphones. Most show a picked leaf on some surface (walls, paper, tiles, soil, cloth); a few, for example of mango, show leaves still on the tree. We call them field photographs for short. Twenty species overlap ours. For compound-leaved species such as neem (\textit{Azadirachta indica}), both sets show mostly single leaflets, and the field set also some whole compound leaves; we say ``leaf'' for both. To locate the leaves we used our own masker, a segmentation network trained only on our studio leaves pasted onto textures~\citep{cimpoi2014dtd} and procedural backgrounds. The masker defines the test set for every model, because each
 photograph is cropped around the largest leaf it predicts. It found no plausible leaf in 118 of the 2{,}118 photographs (5.6\%); we excluded these, leaving 2{,}000.
 In the \emph{raw} condition the background inside the crop is kept, and in the \emph{masked} condition it is whitened.
 
 \paragraph{Known problems of the field set.} In two species, \textit{Syzygium cumini} and \textit{Nyctanthes arbor-tristis}, the field leaves do not look like the studio
 leaves. A botanist has since confirmed the species labels, but we do not know why the leaves look different, so we report the main contrasts with and
-without these 123 photographs. The photographs are also not 2{,}000 independent leaves: 19 are exact copies of another one, and some leaves were
-photographed several times.
+without these 123 photographs. The photographs are also not 2{,}000 independent leaves: 19 are exact copies of another one, and many leaves were photographed several times in a row. Grouping consecutive look-alike photographs automatically gives about 1{,}180 groups, so we also report results in which each group counts once (\cref{tab:robust}). Photographs of one species often share a surface. Finally, the masker sometimes misses a large part of the leaf (\cref{fig:examples}, columns 3 and 5).

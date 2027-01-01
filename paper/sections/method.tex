@@ -16,7 +16,7 @@ A \emph{token} is a feature vector that summarises one or more image patches.
  \item \textbf{\SVA{}} uses slab tokens that also carry measured leaf geometry.
  \item \textbf{Global fusion} appends all of \SVA{}'s measurements to the plain model, without image tokens.
  \item \textbf{Leaf tokens} is the control. It is strip pooling in which every token holds the average of the \emph{whole} leaf. Token count, parameters and transformer are identical to strip pooling,
-   so it has the deeper head but no local pooling.
+   so it has the deeper head but no local pooling. One difference remains: strips without any leaf are empty in strip pooling, which gives that model a hint of the leaf's outline.
 \end{enumerate}
 
 \begin{figure*}[t]

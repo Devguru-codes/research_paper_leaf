@@ -1,4 +1,4 @@
-# What Makes Medicinal Leaf Classifiers Transfer from Studio to Smartphone Photographs?
+# What Makes Medicinal Leaf Classifiers Transfer from White Backgrounds to Everyday Surfaces?
 
 This repository contains **all code, configurations, unit tests, run outputs and the LaTeX paper** for
 a controlled study of studio-to-field transfer on the 30-species Medicinal Leaf Dataset, tested on
@@ -70,6 +70,10 @@ src/                 all model, data and analysis code
   robustness.py      duplicated field photographs; species-, seed- and leave-one-species-out checks
   baseline_frozen.py frozen-feature baselines (DeepHerb-style, BioCLIP 2)
   stats_all.py       all SVA-vs-control comparisons -> results/summary/stats_all.json
+  extra_contrasts.py augmentation, MixStyle, recipe and backbone contrasts
+  ecology.py         simulated surveys: errors in species composition and site occupancy
+  species_counts.py  how often each species is predicted against how often it occurs
+  conformal.py, run_conformal.py, data/hazards.py   exploratory conformal analysis, not used in the paper
   make_figures.py    paper figures and LaTeX tables from the run outputs
   topo_matched.py    LPIPS-matched topology-destruction analysis
   field_analysis.py, field_failures.py, vein_check.py, cost.py, make_paper_assets.py   appendix tables and figures
@@ -99,7 +103,7 @@ data/audit_leafsnap/ the same for LeafSnap30, plus the field-photo index
    (model names: plain = `variant=plain`; mask pooling = `variant=maskpool`; strip = `variant=strip`;
    slab-only = `variant=esa token=none`; SVA = `variant=slabstat token=ap`; global = `variant=global token=ap`).
 6. **All experiments** were run on Kaggle (2×T4) with `configs/make_main_jobs.py`,
-   `configs/make_round2_jobs.py` … `configs/make_round9_jobs.py` and `kaggle/launch.py` / `kaggle/kqueue.py`.
+   `configs/make_round2_jobs.py` … `configs/make_round11_jobs.py` and `kaggle/launch.py` / `kaggle/kqueue.py`.
 7. **Tables, statistics and figures** from the stored outputs:
    ```
    python -m src.study_contrasts results/runs
@@ -107,30 +111,39 @@ data/audit_leafsnap/ the same for LeafSnap30, plus the field-photo index
    python -m src.robustness report results/runs
    python -m src.topo_matched results/runs
    python -m src.stats_all results/runs
+   python -m src.extra_contrasts results/runs --species results/summary/field_per_species.csv
+   python -m src.species_counts results/runs
+   python -m src.ecology results/runs
    python -m src.make_figures results/runs --out paper/figures
    ```
+   The scripts write to `results/`; the committed copies are in `results/summary/`. `field_analysis.py`, `vein_check.py` and
+   `make_paper_assets.py` also need the images (steps 1 to 3) and the masker outputs, which are not committed.
 
 ## Where each claim comes from
 
 | Paper element | Evidence |
 |---|---|
-| Table 1 (main results) | `results/runs/main_*`, `r2_cnx_s3`, `r2_cnx_s4`, `r2_effb0_s*`, `r3_maskpool_cnx`, `r4_dinov2`, `r10_*` → `src/make_figures.py` |
+| Table 1 (main results) | `results/runs/main_*`, `r2_cnx_s3`, `r2_cnx_s4`, `r2_effb0_s*`, `r3_maskpool_cnx`, `r4_dinov2`, `r10_*`, `r11_vit_mask` → `src/make_figures.py` |
 | Contrasts (Table 2) | `results/summary/study_contrasts.csv` (`src/study_contrasts.py`) |
 | LeafSnap30 replication | `paper/preregistration_leafsnap.md`, `results/runs/r5_leafsnap_s*`, `results/runs/r6_leafsnap_*`, `results/summary/study_contrasts_leafsnap{,_all}.csv`; data: `python -m src.data.leafsnap extract`, then the audit with `MEDLEAF_MASK=bgcolour`, then `python -m src.data.leafsnap field` |
 | Leaf-token control, frozen baselines | `results/runs/r7_leaftoken`, `r8_leaftoken34`, `r8_leafsnap_lt`, `results/summary/study_contrasts_{control,control_all,leafsnap_control,leafsnap_control_clean}.csv` |
-| Robustness (Table 4), LeafSnap30 correction | `results/summary/robustness.json`, `results/leafsnap_field_duplicates.csv`, `results/summary/study_contrasts_leafsnap{,_all}_clean.csv` |
+| Robustness (supplement), LeafSnap30 correction | `results/summary/robustness.json`, `results/leafsnap_field_duplicates.csv`, `results/field_bursts.csv`, `results/summary/study_contrasts_leafsnap{,_all}_clean.csv` |
 | Learning-rate check | `results/runs/r5_lrsweep` |
 | Without rotation augmentation | `results/runs/main_norot*`, `r2_norot_s*` |
-| Strong augmentation | `results/runs/r2_strongaug_s*`, `r4_mp_strong`, `r8_strong_patch` |
+| Strong augmentation | `results/runs/r2_strongaug_s*`, `r4_mp_strong`, `r8_strong_patch`, `r11_vit_strong` |
 | MixStyle | `results/runs/r9_mixstyle` |
+| Simulated surveys | `results/summary/ecology.csv` (`src/ecology.py`) |
+| Secondary contrasts, species counts | `results/summary/extra_contrasts.csv`, `results/summary/species_counts{,_single}.csv` |
 | Without the vein loss | `results/runs/r8_noveinloss` |
 | Ablations | `results/runs/main_ablations`, `r2_abl_a`, `r2_abl_b` |
 | Leakage audit | `data/audit/`, `results/runs/main_p1`, `results/runs/smoke2/results/p1/deepherb` |
 | Topology probe, cost, per-species field accuracy | `results/summary/topo_matched.csv`, `cost_*.csv`, `field_per_species.csv` |
-| Mathematical properties (Appendix A) | `tests/` |
+| Mathematical properties (supplement) | `tests/` |
 | Development history (pilots, controls) | `results/runs/pilot`, `pilot2r`, `controls` |
 
 ## Data and licences
+
+The code is released under the MIT License (`LICENSE`). The licence does not cover the paper (`paper/`) or the datasets below.
 
 - Medicinal Leaf Dataset, segmented subset: Roopashree S. and Anitha J., Mendeley Data (2020),
   DOI 10.17632/nnytj2v3n5.1, CC BY 4.0.

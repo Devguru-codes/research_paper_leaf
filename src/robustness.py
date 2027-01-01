@@ -1,10 +1,13 @@
 """Robustness checks of the field-transfer contrasts, from saved predictions only.
 
   python -m src.robustness duplicates            field photographs of LeafSnap30 that are exact copies
+  python -m src.robustness bursts                consecutive DIMPSAR photographs that look alike (needs the images)
   python -m src.robustness report results/kaggle -> results/robustness.json, paper/figures/tab_{robust,frozen}.tex
 
 duplicates: md5 of the original files. A photograph filed under two species has a contradictory label and is
 dropped; of other copies one is kept (column `clean`).
+bursts: consecutive files of a species whose 32 x 32 grey thumbnails correlate at 0.6 or more form one group
+(results/field_bursts.csv). An estimate: front and back of a leaf can be split, similar leaves can be merged.
 report (DIMPSAR, raw, ConvNeXt-T): each contrast without the two species whose field leaves do not look like the
 studio leaves, at species level (t over the 20 per-species differences), at seed level (t over seed means), and
 the leave-one-species-out range; the raw-minus-masked interaction; accuracy with excluded photographs as errors.
@@ -18,6 +21,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from PIL import Image
 from scipy.stats import t as tdist
 
 from src.data.taxonomy import CLASSES
@@ -42,6 +46,17 @@ def duplicates(field: Path = Path("data_leafsnap/field"), index: Path = Path("ca
     df.to_csv("results/leafsnap_field_duplicates.csv", index=False)
     print(dict(files=len(df), copies=int(df.duplicated("md5").sum()), conflicting=int(df.conflicting.sum()),
                clean=int(df.clean.sum())))
+
+
+def bursts(photos: Path = Path("results/kaggle/maskhead/dimpsar"), thr=0.6):
+    df = pd.read_csv(photos / "dimpsar_index.csv").query("usable").reset_index(drop=True)
+    x = np.stack([np.asarray(Image.open(next((photos / "raw").glob(s + ".*"))).convert("L").resize((32, 32)), float).ravel() for s in df.stem])
+    x = (x - x.mean(1, keepdims=True)) / (x.std(1, keepdims=True) + 1e-9)
+    order = df.assign(num=df.src.str.extract(r"(\d+)\D*$")[0].astype(float)).sort_values(["label", "num"]).index.to_numpy()
+    new = [True] + [df.label[a] != df.label[b] or (x[a] * x[b]).mean() < thr for a, b in zip(order[:-1], order[1:])]
+    df.loc[order, "group"] = np.cumsum(new)
+    df[["stem", "label", "group"]].astype({"group": int}).to_csv("results/field_bursts.csv", index=False)
+    print(dict(photographs=len(df), groups=int(df.group.nunique())))
 
 
 def ttest(d: np.ndarray) -> dict:
@@ -72,6 +87,9 @@ def report(root: Path):
     y = C("plain", "raw")[1]
     sp = np.unique(y)
     ok = ~np.isin(y, [CLASSES.index(c) for c in MISMATCH])
+    burst = pd.read_csv("results/field_bursts.csv")
+    assert (burst.label.to_numpy() == y).all()
+    w = 1 / burst.groupby("group").label.transform("size").to_numpy()  # every group of repeated shots counts once
     rows = []
     for a, b in CONTRASTS:
         D, idx = diff(a, b, "raw")
@@ -80,18 +98,19 @@ def report(root: Path):
         loo = [D[:, y != s].mean() for s in sp]
         gain = np.sort(np.array([D[:, y == s].mean(0).sum() for s in sp]))[::-1]
         r = dict(a=a, b=b, n=len(idx), diff=D.mean(), no_mismatch=corrected_ttest(D[:, ok].mean(1)),
+                 bursts=corrected_ttest(D @ w / w.sum()),
                  species=ttest(per_sp), species_positive=int((per_sp > 0).sum()), species_min=per_sp.min(),
                  species_max=per_sp.max(), top3_share=gain[:3].sum() / gain.sum(), loo=(min(loo), max(loo)),
                  seed=ttest(pd.Series(D.mean(1), index=idx).groupby("seed").mean().to_numpy()),
                  raw_minus_masked=corrected_ttest(D.mean(1) - Dm.mean(1)))
         rows.append(r)
-    for k in ("species", "seed", "no_mismatch"):
+    for k in ("species", "seed", "no_mismatch", "bursts"):
         for r, h in zip(rows, holm([r[k]["p"] for r in rows])):
             r[k]["holm"] = h
     models = {}
     for m in ("plain", "global", "patchpool", "maskpool", "leaftoken", "strip", "slabonly", "sva"):
         c, cm = C(m, "raw")[0], C(m, "masked")[0]
-        models[m] = dict(raw=c.mean(), excluded_as_errors=c.sum(1).mean() / N_PHOTOS, no_mismatch=c[:, ok].mean(),
+        models[m] = dict(raw=c.mean(), bursts=(c @ w).mean() / w.sum(), excluded_as_errors=c.sum(1).mean() / N_PHOTOS, no_mismatch=c[:, ok].mean(),
                          raw_minus_masked=corrected_ttest(c.mean(1) - cm.mean(1)))
     for bb in ("vit_small", "dinov2_small", "bioclip2"):
         c = 100 * np.stack([correctness(r, "raw")[0] for r in select(df, "plain", bb, "main").run_dir])
@@ -114,12 +133,12 @@ def report(root: Path):
 
 def tables(rows, root: Path, out: Path = Path("paper/figures")):
     iv = lambda d: f"[{d['lo']:+.1f}, {d['hi']:+.1f}]"  # noqa: E731
-    lines = ["\\begin{tabular}{lrcccc}", "\\toprule", " & & 18 species & \\multicolumn{2}{c}{20 species as the unit} & "
-             "Seeds as the unit \\\\", "\\cmidrule(lr){4-5}", "Contrast & $\\Delta$ & $\\Delta$ [95\\% CI] & 95\\% CI & "
+    lines = ["\\begin{tabular}{lrccccc}", "\\toprule", " & & 18 species & Repeated shots once & \\multicolumn{2}{c}{20 species as the unit} & "
+             "Seeds as the unit \\\\", "\\cmidrule(lr){5-6}", "Contrast & $\\Delta$ & $\\Delta$ [95\\% CI] & $\\Delta$ [95\\% CI] & 95\\% CI & "
              "one species removed & 95\\% CI \\\\", "\\midrule"]
     for r in rows:
         lines.append(f"{LABEL[r['a']]} $-$ {LABEL[r['b']]} & {r['diff']:+.1f} & {r['no_mismatch']['mean']:+.1f} "
-                     f"{iv(r['no_mismatch'])} & {iv(r['species'])} & {r['loo'][0]:+.1f} to {r['loo'][1]:+.1f} & {iv(r['seed'])} \\\\")
+                     f"{iv(r['no_mismatch'])} & {r['bursts']['mean']:+.1f} {iv(r['bursts'])} & {iv(r['species'])} & {r['loo'][0]:+.1f} to {r['loo'][1]:+.1f} & {iv(r['seed'])} \\\\")
     (out / "tab_robust.tex").write_text("\n".join(lines + ["\\bottomrule", "\\end{tabular}"]), encoding="utf-8")
     fz = {m: json.loads(next(root.rglob(f"frozen/{m}.json")).read_text()) for m in ("xception", "bioclip2")}
     lines = ["\\begin{tabular}{lccc}", "\\toprule", "Model & Studio & Field (mask) & Field (raw) \\\\", "\\midrule"]
@@ -131,4 +150,4 @@ def tables(rows, root: Path, out: Path = Path("paper/figures")):
 
 
 if __name__ == "__main__":
-    duplicates() if sys.argv[1] == "duplicates" else report(Path(sys.argv[2]))
+    {"duplicates": duplicates, "bursts": bursts}.get(sys.argv[1], lambda: report(Path(sys.argv[2])))()
