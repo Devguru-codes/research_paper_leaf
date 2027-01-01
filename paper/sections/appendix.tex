@@ -336,8 +336,8 @@ the contrast strip minus plain before these runs, but after the seed-0 results w
 $+0.3$ [$-1.7$, $+2.3$] on BioCLIP~2.
 
 Last, we trained 60 more ViT-S models (5 folds $\times$ 3 seeds, field test only): patch and mask pooling with standard augmentation, and plain and strip pooling with strong augmentation. We fixed the comparisons before these runs, but after the results above were known: mask minus patch pooling,
-strong minus standard augmentation for plain, and strip minus plain with strong augmentation. We report them whatever the outcome and without correction for multiple tests. The three main differences on raw photographs also hold with the 20 species as the unit of analysis:
-mask minus patch pooling $+2.9$ [$+1.0$, $+4.8$], strip minus mask pooling $-4.4$ [$-7.4$, $-1.4$], and strong minus standard augmentation $+4.9$ [$+1.4$, $+8.4$]. When repeated shots of a leaf count once, they are $+3.8$, $-3.5$ and $+3.9$ points.
+strong minus standard augmentation for plain, and strip minus plain with strong augmentation. All other comparisons of these runs, such as strip minus mask pooling, were not fixed beforehand. With the 20 species as the unit of analysis, the three planned differences on raw photographs are $+2.9$ [$+1.0$, $+4.8$], $+4.9$ [$+1.4$, $+8.4$] and $-1.5$ [$-5.3$, $+2.3$], and strip minus mask pooling, which was not planned, is $-4.4$ [$-7.4$, $-1.3$].
+When repeated shots of a leaf count once, these four are $+3.8$, $+3.9$, $-2.3$ and $-3.5$ points.
 
 Two further sets of ConvNeXt-T runs test whether the effects
 depend on augmentation. \emph{Without rotation augmentation} we train plain, strip, slab-only and \SVA{}

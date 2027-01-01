@@ -11,7 +11,7 @@ import pandas as pd
 
 from src.make_tables import collect
 from src.robustness import ttest
-from src.stats import corrected_ttest
+from src.stats import corrected_ttest, holm
 from src.study_contrasts import correctness
 
 LR = {"lr5e-05": "half", "lr0.0002": "twice"}
@@ -27,7 +27,7 @@ PAIRS = [  # (setting, exp, backbone, a, b)
     *[(f"{n} learning rate", f"lrsweep/{t}", CNX, "strip", "plain") for t, n in LR.items()],
     *[("standard", "main", bb, m, "plain") for bb in ("efficientnet_b0", "vit_small", "dinov2_small", "bioclip2")
       for m in ("strip", "slabonly", "sva", "maskpool")],
-    *[("standard", "main", "vit_small", a, b) for a, b in (("patchpool", "plain"), ("maskpool", "patchpool"), ("strip", "maskpool"))],
+    *[("standard", "main", "vit_small", a, b) for a, b in (("patchpool", "plain"), ("maskpool", "patchpool"), ("strip", "maskpool"), ("slabonly", "maskpool"), ("sva", "maskpool"))],
     ("strong augmentation", "strongaug", "vit_small", "strip", "plain"),
 ]
 CROSS = [  # (setting, exp a, exp b, backbone, model)
@@ -93,6 +93,9 @@ if __name__ == "__main__":
     g = s.assign(k=s.n * s.acc).groupby(["model", "fold", "seed"])[["k", "n"]].sum()
     g = 100 * g.k / g.n
     add("without compound-leaved species", CNX, "strip", "plain", "raw", g["strip"], g["plain"])
+    vit = [r for r in rows if r["backbone"] == "vit_small" and r["photos"] == "raw" and r["runs"] == 15]  # the other rows stay uncorrected
+    for r, h in zip(vit, holm([r["p"] for r in vit])):
+        r["holm"] = h
     pd.DataFrame(rows).round(3).to_csv(a.out, index=False)
     print(pd.DataFrame(rows).round(2).to_string())
     for m in ("plain", "maskpool", "strip", "slabonly", "sva"):  # accuracy over all 30 classes instead of the 20 that occur

@@ -3,7 +3,9 @@
 Each simulated survey draws a community of the 20 field species, samples photographs of them and replaces every true name by the
 name that one trained run gave to that photograph. Nothing is trained. Photographs are split per species into two contiguous blocks
 of file order (repeated shots of a leaf are mostly consecutive): one block supplies labelled photographs to estimate the
-confusion matrix, the other supplies the survey.
+confusion matrix, the other supplies the survey. Communities are uneven, intermediate or even (Dirichlet 0.3, 1, 3).
+The correction is maximum likelihood by EM; whether to correct and when to stop is chosen by two-fold cross-validation
+within the labelled photographs of each survey (rule fixed before its results were seen).
 
   python -m src.ecology results/runs --out results/ecology.csv
 """
@@ -21,22 +23,47 @@ MODELS = [("ConvNeXt-T plain", "main", "convnext_tiny", "plain"), ("ConvNeXt-T s
           ("ConvNeXt-T strip pooling, strong aug.", "strongaug", "convnext_tiny", "strip"),
           ("ViT-S/16 plain", "main", "vit_small", "plain"), ("ViT-S/16 mask pooling", "main", "vit_small", "maskpool"),
           ("BioCLIP 2 plain", "main", "bioclip2", "plain")]
-LABELLED = (2, 5, 10)  # labelled field photographs per species used for the correction
-SURVEYS, PHOTOS = 1000, 500  # simulated surveys per model, photographs per survey
-SITES, PER_SITE, PSI = 100, 20, 0.3  # occupancy: sites, photographs per site, true occupancy of every species
+LABELLED = (5, 10)  # labelled field photographs per species used for the correction
+ALPHAS = {"uneven": 0.3, "medium": 1.0, "even": 3.0}  # Dirichlet parameter of the communities
+STOPS, ML = (1, 3, 10, 30, 100), 500  # EM iterations to choose from; iterations of the unregularised estimate
+SURVEYS, PHOTOS, CV = 1000, 500, 10  # simulated surveys per model, photographs per survey, communities per cross-validation fold
+SITES, PER_SITE, PSI, NEED = 100, 20, 0.3, (1, 2, 3)  # occupancy: sites, photographs per site, true occupancy, photographs needed for a record
 
 
-def correct(counts, conf, iters=500):
-    """Maximum-likelihood compositions behind predicted counts (B x S), given P(predicted | true) in the rows of conf (B x S x S); EM."""
-    th = np.full(counts.shape, 1 / counts.shape[1])
-    for _ in range(iters):
-        th = th * np.einsum("bsk,bk->bs", conf, counts / np.einsum("bs,bsk->bk", th, conf)) / counts.sum(1, keepdims=True)
-    return th
+def em(counts, conf, stops):
+    """EM for the compositions behind predicted counts (B x J x S), given P(predicted | true) in the rows of conf (B x S x S)."""
+    p = counts / counts.sum(-1, keepdims=True)
+    th, out = np.full(p.shape, 1 / p.shape[-1]), {}
+    for i in range(1, max(stops) + 1):
+        th = th * ((p / (th @ conf)) @ conf.transpose(0, 2, 1))
+        if i in stops:
+            out[i] = th
+    return out
+
+
+def rows(pred, S, prior=0.5):
+    """Labelled predictions (B x S x m) -> P(predicted | true), starting from half a photograph spread over all names."""
+    c = (pred[..., None] == np.arange(S)).sum(2) + prior / S
+    return c / c.sum(-1, keepdims=True)
+
+
+def bray(a, b):
+    return 0.5 * np.abs(a - b).sum(-1)
+
+
+def choose_stop(lab, S, rng):
+    """Two-fold cross-validation within the labelled photographs (B x S x m): EM iterations per survey, 0 = leave the counts alone."""
+    h, err = lab.shape[2] // 2, 0
+    for a, b in ((lab[..., :h], lab[..., h:]), (lab[..., h:], lab[..., :h])):
+        th = rng.dirichlet(np.ones(S), (len(lab), CV))
+        got = th @ rows(b, S, 1e-9)
+        fit = em(got, rows(a, S), STOPS)
+        err = err + np.stack([bray(e, th).mean(1) for e in (got, *fit.values())])
+    return np.array((0, *STOPS))[err.argmin(0)]
 
 
 def shannon(p):
-    p = p[p > 0]
-    return -(p * np.log(p)).sum()
+    return -(p * np.log(np.where(p > 0, p, 1))).sum(-1)
 
 
 def split(y, S, rng):
@@ -50,54 +77,63 @@ def split(y, S, rng):
 
 def simulate(preds, y, S, rng, surveys=SURVEYS):
     """preds: predicted species (0..S-1) of every photograph, one row per run. Returns one row per simulated survey."""
-    true, got, conf = np.zeros((surveys, S)), np.zeros((surveys, S)), {m: np.full((surveys, S, S), 0.5 / S) for m in (*LABELLED, "known")}
-    for k in range(surveys):  # conf starts from a weak prior: half a photograph spread over all names
+    lab, known = np.zeros((surveys, S, max(LABELLED)), int), np.zeros((surveys, S, S))
+    true, got = {a: np.zeros((surveys, S)) for a in ALPHAS}, {a: np.zeros((surveys, S)) for a in ALPHAS}
+    for k in range(surveys):
         pred, blocks = preds[rng.integers(len(preds))], split(y, S, rng)
-        true[k] = rng.multinomial(PHOTOS, rng.dirichlet(np.ones(S)))
-        pick = np.concatenate([rng.choice(blocks[s][1], int(true[k, s])) for s in range(S)])
-        got[k] = np.bincount(pred[pick], minlength=S)
-        for s in range(S):
-            lab = rng.permutation(blocks[s][0])
-            for m in LABELLED:
-                np.add.at(conf[m][k, s], pred[lab[:m]], 1)
-            np.add.at(conf["known"][k, s], pred[blocks[s][1]], 1)  # error rates of the surveyed photographs themselves
-    est = {"raw": got / PHOTOS, "equal": np.full((surveys, S), 1 / S)}  # equal: no classifier, every species assumed equally common
-    est |= {str(m): correct(got, c / c.sum(2, keepdims=True)) for m, c in conf.items()}
-    r = {f"bray_{n}": 0.5 * np.abs(e - true / PHOTOS).sum(1) for n, e in est.items()}
-    r |= {f"shannon_{n}": [shannon(a) - shannon(b / PHOTOS) for a, b in zip(e, true)] for n, e in est.items()}
-    seen = true >= 5
-    r["off2"] = (((got > 2 * true) | (got < true / 2)) & seen).sum(1) / seen.sum(1)
+        for s, (l, v) in enumerate(blocks):
+            lab[k, s] = pred[rng.choice(l, lab.shape[2], replace=False)]
+            known[k, s] = np.bincount(pred[v], minlength=S) + 0.5 / S
+        for a, alpha in ALPHAS.items():
+            true[a][k] = rng.multinomial(PHOTOS, rng.dirichlet(np.full(S, alpha)))
+            pick = np.concatenate([rng.choice(blocks[s][1], int(true[a][k, s])) for s in range(S)])
+            got[a][k] = np.bincount(pred[pick], minlength=S)
+    known /= known.sum(-1, keepdims=True)
+    stop = {m: choose_stop(lab[..., :m], S, rng) for m in LABELLED}
+    r = {f"stop_{m}": stop[m] for m in LABELLED}
+    for a in ALPHAS:
+        t, g = true[a] / PHOTOS, got[a] / PHOTOS
+        est = {"raw": g, "equal": np.full_like(g, 1 / S), "known": em(g[:, None], known, (ML,))[ML][:, 0]}
+        for m in LABELLED:
+            fit = em(g[:, None], rows(lab[..., :m], S), (*STOPS, ML))
+            est[f"ml{m}"] = fit[ML][:, 0]
+            est[f"cv{m}"] = np.where(stop[m][:, None] == 0, g, sum(fit[i][:, 0] * (stop[m][:, None] == i) for i in STOPS))
+        r |= {f"{a}_bray_{n}": bray(e, t) for n, e in est.items()}
+        r |= {f"{a}_shannon_{n}": np.abs(shannon(est[n]) - shannon(t)) for n in ("raw", "equal")}
+        r[f"{a}_beats_equal"] = r[f"{a}_bray_raw"] < r[f"{a}_bray_equal"]
+        r |= {f"{a}_cv{m}_helps": r[f"{a}_bray_cv{m}"] < r[f"{a}_bray_raw"] for m in LABELLED}
+        seen = true[a] >= 5
+        r[f"{a}_off2"] = (((got[a] > 2 * true[a]) | (got[a] < true[a] / 2)) & seen).sum(1) / seen.sum(1)
     return pd.DataFrame(r)
 
 
 def occupancy(preds, y, S, rng, reps=100):
-    """Mean share of sites where a species is recorded at least once: with true names and with predicted names."""
+    """For every number of photographs needed for a record: share of false records, and share of occupied sites that are recorded."""
     out = []
     for _ in range(reps):
         pred, idx = preds[rng.integers(len(preds))], [np.flatnonzero(y == s) for s in range(S)]
-        z = rng.random((SITES, S)) < PSI
-        a, b, fp = np.zeros((SITES, S), bool), np.zeros((SITES, S), bool), 0
+        z, n = rng.random((SITES, S)) < PSI, np.zeros((SITES, S), int)
         for i in range(SITES):
             here = np.flatnonzero(z[i])
             if len(here):
-                sp = rng.choice(here, PER_SITE)
-                a[i, sp] = True
-                b[i, [pred[rng.choice(idx[s])] for s in sp]] = True
-        out.append((a.mean(), b.mean(), (b & ~z).sum() / max(b.sum(), 1)))
-    return np.mean(out, 0)
+                n[i] = np.bincount([pred[rng.choice(idx[s])] for s in rng.choice(here, PER_SITE)], minlength=S)
+        out.append([f((n >= k)) for k in NEED for f in (lambda b: (b & ~z).sum() / max(b.sum(), 1), lambda b: (b & z).sum() / z.sum())])
+    return dict(zip([f"occ_{f}_{k}" for k in NEED for f in ("false", "found")], np.mean(out, 0)))
 
 
 def one_model(job):
     name, dirs = job
     sc = [field_scores(d) for d in dirs]
     y, S, preds = sc[0][1], len(sc[0][2]), np.stack([s[0].argmax(1) for s in sc])
+    if name == "Correct names":  # reference for the occupancy table
+        return dict(model=name, **occupancy(y[None], y, S, np.random.default_rng(0)))
     assert all((s[1] == y).all() for s in sc) and len(sc) in (15, 25)
-    t = simulate(y[None], y, S, np.random.default_rng(1), 20)  # self-check: a perfect classifier makes no error
-    assert t.bray_raw.max() == 0 and t.off2.max() == 0
-    r = simulate(preds, y, S, np.random.default_rng(0))  # the same seed, so the same surveys, for every model
-    o, q = occupancy(preds, y, S, np.random.default_rng(0)), r.quantile([0.025, 0.975])
-    return dict(model=name, runs=len(sc), accuracy=(preds == y).mean(), **r.mean().to_dict(), **{f"{c}_lo": q[c].iloc[0] for c in r},
-                **{f"{c}_hi": q[c].iloc[1] for c in r}, occ_true_names=o[0], occ_predicted=o[1], occ_false_share=o[2])
+    t = simulate(y[None], y, S, np.random.default_rng(1), 20)  # self-check: a perfect classifier makes no error and is left alone
+    assert t.filter(regex="bray_raw|off2|stop").to_numpy().max() == 0 and t.filter(regex="bray_cv").to_numpy().max() == 0
+    r = simulate(preds, y, S, np.random.default_rng(0))  # the same seed for every model
+    q = r.filter(like="bray_raw").quantile([0.025, 0.975])
+    return dict(model=name, runs=len(sc), accuracy=(preds == y).mean(), **r.mean().to_dict(), **{f"{c}_lo": q[c].iloc[0] for c in q},
+                **{f"{c}_hi": q[c].iloc[1] for c in q}, **occupancy(preds, y, S, np.random.default_rng(0)))
 
 
 if __name__ == "__main__":
@@ -107,16 +143,19 @@ if __name__ == "__main__":
     a = ap.parse_args()
     df = collect(Path(a.root))
     jobs = [(n, list(df[(df.exp == e) & (df.backbone == b) & (df.model == m)].run_dir)) for n, e, b, m in MODELS]
-    with Pool(5) as pool:
-        r = pd.DataFrame(pool.map(one_model, jobs))
+    jobs.append(("Correct names", jobs[0][1][:1]))
+    with Pool(4) as pool:
+        r = pd.DataFrame(pool.map(one_model, jobs, chunksize=1))
     r.round(4).to_csv(a.out, index=False)
-    print(r[[c for c in r if not c.endswith(("_lo", "_hi"))]].round(3).T.to_string())
-    lines = ["\\begin{tabular}{lcccccccc}", "\\toprule", " & & \\multicolumn{4}{c}{Error in species composition (Bray--Curtis)} & Counts off & "
-             "\\multicolumn{2}{c}{Species-by-site records} \\\\", "\\cmidrule(lr){3-6}\\cmidrule(lr){8-9}",
-             "Model & Accuracy & Uncorrected & 5 labelled & 10 labelled & Rates known & $>2\\times$ & Share of sites & False \\\\", "\\midrule",
-             f"Correct names & 100 & 0 & -- & -- & -- & 0 & {100 * r.occ_true_names[0]:.0f} & 0 \\\\",
-             f"All species equally common & -- & {r.bray_equal[0]:.2f} & -- & -- & -- & -- & -- & -- \\\\", "\\midrule"]
-    for _, m in r.iterrows():
-        lines.append(f"{m.model.replace('BioCLIP 2', 'BioCLIP~2')} & {100 * m.accuracy:.1f} & {m.bray_raw:.2f} [{m.bray_raw_lo:.2f}, {m.bray_raw_hi:.2f}] & "
-                     f"{m.bray_5:.2f} & {m.bray_10:.2f} & {m.bray_known:.2f} & {100 * m.off2:.0f} & {100 * m.occ_predicted:.0f} & {100 * m.occ_false_share:.0f} \\\\")
-    Path("paper/figures/tab_ecology.tex").write_text("\n".join(lines + ["\\bottomrule", "\\end{tabular}"]), encoding="utf-8")
+    print(r.round(3).T.to_string())
+    m, ref, tex = r.iloc[:-1], r.iloc[-1], lambda s: s.replace("BioCLIP 2", "BioCLIP~2")
+    L = ["\\begin{tabular}{lcccccccccc}", "\\toprule", " & & \\multicolumn{3}{c}{Uneven communities} & \\multicolumn{3}{c}{Intermediate} & \\multicolumn{3}{c}{Even} \\\\",
+         "\\cmidrule(lr){3-5}\\cmidrule(lr){6-8}\\cmidrule(lr){9-11}", "Model & Accuracy" + " & None & 10 labelled & Known" * 3 + " \\\\", "\\midrule",
+         "All species equally common & -- & " + " & ".join(f"{m[f'{c}_bray_equal'].mean():.2f} & -- & --" for c in ALPHAS) + " \\\\", "\\midrule"]
+    L += [f"{tex(x.model)} & {100 * x.accuracy:.1f} & " + " & ".join(f"{x[f'{c}_bray_{e}']:.2f}" for c in ALPHAS for e in ("raw", "cv10", "known")) + " \\\\"
+          for _, x in m.iterrows()]
+    Path("paper/figures/tab_ecology.tex").write_text("\n".join(L + ["\\bottomrule", "\\end{tabular}"]), encoding="utf-8")
+    L = ["\\begin{tabular}{lcccccc}", "\\toprule", " & \\multicolumn{3}{c}{False records} & \\multicolumn{3}{c}{Occupied sites recorded} \\\\", "\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}",
+         "Photographs needed for a record & " + " & ".join([str(k) for k in NEED] * 2) + " \\\\", "\\midrule"]
+    L += [f"{tex(x.model)} & " + " & ".join(f"{100 * x[f'occ_{f}_{k}']:.0f}" for f in ("false", "found") for k in NEED) + " \\\\" for _, x in pd.concat([r.iloc[-1:], m]).iterrows()]
+    Path("paper/figures/tab_occupancy.tex").write_text("\n".join(L + ["\\bottomrule", "\\end{tabular}"]), encoding="utf-8")

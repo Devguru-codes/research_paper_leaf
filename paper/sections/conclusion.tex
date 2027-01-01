@@ -3,9 +3,9 @@
 Classifiers that are nearly perfect on studio photographs of medicinal leaves can fail on phone photographs of the same species, so they should not be judged by studio accuracy. For an ImageNet
 ConvNeXt-T, a simple recipe recovered part of the loss: strong augmentation (random backgrounds, blur and noise), mid-level features averaged over the leaf, and a small transformer head on strips of the leaf.
 Whether the last gain comes from the deeper head or from looking at the strips separately is unresolved, because a control of the same size gave different answers on the two datasets. Explicit measurements of leaf geometry
-added nothing we could detect. On ViT-S/16, averaging over the leaf and strong augmentation helped too, but strips did not. A replication on LeafSnap30 confirmed the gain of strip pooling over the plain model, by a smaller margin, but in the registered analysis its gain over mask pooling was not significant.
+added nothing we could detect. On ViT-S/16, averaging over the leaf and strong augmentation helped too, but no token head improved on the leaf average. A replication on LeafSnap30 confirmed the gain of strip pooling over the plain model, by a smaller margin, but in the registered analysis its gain over mask pooling was not significant.
 A foundation model for biology was far more accurate than any of these models on photographs with their background.
-In simulated surveys, the errors of the standard network distorted species composition more than ignoring the photographs altogether would, and small labelled samples did not repair this. The next step is a test on photographs of leaves on
+In simulated surveys, more than half of the standard network's species-by-site records were false, and small labelled samples repaired its species counts only in part. The next step is a test on photographs of leaves on
 the plant, including toxic look-alikes.
 
 \section*{Code and data availability}

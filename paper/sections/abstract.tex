@@ -3,9 +3,9 @@ Medicinal-leaf classifiers report near-perfect accuracy on white-background (stu
 Medicinal Leaf Dataset (30 species) and tested them on 2{,}000 smartphone photographs of mostly picked leaves on varied surfaces, from 20 of these species (DIMPSAR). All fine-tuned models
 exceeded 99\% on studio images, yet a standard network (ConvNeXt-T) reached only 33.6\% on the field photographs. In an exploratory comparison of matched models (5 folds $\times$ 5 seeds),
 averaging features over the leaf instead of the whole image added 4.0 points, and a small transformer on strips of the leaf (strip pooling) a further 5.7. Strong augmentation alone added 8.5 points; measured leaf geometry
-brought no detectable benefit. In a pre-registered replication on LeafSnap30, strip pooling again beat the standard network ($+4.1$ points), but its gain over averaging the whole leaf was not significant. Averaging over the leaf also helped on ViT-S ($+3.2$; 66.0\% in total), but strip pooling did not. The biology foundation model
-BioCLIP~2 reached 79\% without training on our leaves. In simulated surveys built from these predictions, the standard network described species composition worse than assuming that all species are equally common, and 56\% of its species-by-site records were false (fine-tuned BioCLIP~2: 30\%).
-Correcting the counts with ten labelled field photographs per species did not reduce the error. Error rates should therefore be measured under field conditions before such records enter ecological models.
+brought no detectable benefit. In a pre-registered replication on LeafSnap30, strip pooling again beat the standard network ($+4.1$ points), but its gain over averaging the whole leaf was not significant. Averaging over the leaf also helped on ViT-S ($+3.2$; 66.0\% in total), but strip pooling brought nothing further. The biology foundation model
+BioCLIP~2 reached 79\% without training on our leaves. In surveys simulated from these predictions, 56\% of the standard network's species-by-site records were false when one photograph sufficed for a record (fine-tuned BioCLIP~2: 30\%), and its species composition was about three times as far from the truth.
+Correction with ten labelled photographs per species helped only partly. Error rates should therefore be measured under field conditions before such records enter ecological models.
 \end{abstract}
 
 \noindent\textbf{Keywords:} medicinal plants; leaf identification; domain shift; smartphone photographs; species misidentification;

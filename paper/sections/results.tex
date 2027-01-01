@@ -112,13 +112,16 @@ zero-shot studio accuracy is over all de-duplicated studio images.}
 \subsection{The choice of backbone mattered most}
 \label{sec:backbones}
 Plain ViT-S/16, which was pre-trained on ImageNet-21k, fine-tuned on ImageNet-1k and is similar in size to ConvNeXt-T, already reached 59.5\% on raw photographs (three seeds), above
-every ConvNeXt-T model, including those with strong augmentation. We therefore repeated the main steps on it with three seeds. Two of them carried over. Averaging the branch over the leaf instead of the whole image added
-$3.2$ points on raw photographs [$+1.8$, $+4.6$] (15/15) and nothing on masked ones ($-0.4$ [$-1.8$, $+0.9$]), as on ConvNeXt-T. Mask pooling thus reached 66.0\%, $6.5$ points above plain [$+3.4$, $+9.6$] (15/15), the best result without BioCLIP~2. Strong augmentation raised plain by
-$4.5$ points on raw [$+1.7$, $+7.2$] and $3.9$ on masked photographs [$+1.8$, $+6.0$] (15/15 each). The token head did not carry over. Strip pooling scored $3.9$ points \emph{below} mask pooling [$-7.7$, $-0.1$] (1/15), had no clear effect over plain ($+2.6$ [$-1.0$, $+6.2$], 12/15), and added nothing
-on top of strong augmentation ($-1.0$ [$-3.5$, $+1.5$], 5/15). We did not train mask pooling with strong augmentation on ViT-S.
+every ConvNeXt-T model, including those with strong augmentation. We therefore repeated the main steps on it with three seeds. The extra branch alone added $3.3$ points on raw photographs [$-0.3$, $+6.9$] (14/15, not significant). Averaging it over the leaf instead of the whole image added another
+$3.2$ [$+1.8$, $+4.6$] (15/15) but nothing on masked ones ($-0.4$ [$-1.8$, $+0.9$]), as on ConvNeXt-T. Mask pooling thus reached 66.0\%, $6.5$ points above plain [$+3.4$, $+9.6$] (15/15), the best result without BioCLIP~2. Strong augmentation raised plain by
+$4.5$ points on raw [$+1.7$, $+7.2$] and $3.9$ on masked photographs [$+1.8$, $+6.0$] (15/15 each).
+
+No token head improved on mask pooling on ViT-S. Strip pooling scored $3.9$ points lower [$-7.7$, $-0.1$] (1/15), a comparison that we had not planned. With one seed, slab-only was level with mask pooling ($+0.1$ [$-2.8$, $+3.0$]) and \SVA{} scored $4.0$ points lower [$-8.1$, $+0.1$]. Strip pooling had no clear effect over plain
+($+2.6$ [$-1.0$, $+6.2$], 12/15), also with strong augmentation ($-1.0$ [$-3.5$, $+1.5$], 5/15). If the eight comparisons with three seeds on raw photographs are corrected together, the effects of leaf location, mask pooling over plain and strong augmentation remain significant (Holm $p=0.002$, $0.003$ and $0.021$),
+whereas the lower score of strip pooling does not ($p=0.21$). We did not train mask pooling with strong augmentation on ViT-S.
 
 On EfficientNet-B0 the models beyond plain gained only 1.5--3 points on raw photographs (\SVA{} $+3.0$ [$-2.6$, $+8.6$], 11/15) and nothing on masked ones. On DINOv2, strip pooling had no clear effect ($+1.4$ [$-2.3$, $+5.0$], 10/15). Mask pooling scored below plain there ($-4.5$ [$-11.9$, $+2.9$], 1/5; one seed),
-but patch pooling was not run, so this does not isolate leaf location. Slab-only and \SVA{} have one seed on ViT-S: slab-only may help ($+4.3$ [$-0.5$, $+9.2$]), \SVA{} did not.
+but patch pooling was not run, so this does not isolate leaf location.
 
 BioCLIP~2 reached 81.1\% on raw photographs without any module (three seeds), 34 points above the best ConvNeXt-T with the same augmentation. Strip pooling did not improve it ($-0.3$ [$-1.3$, $+0.7$], 6/15), and all variants of the model lie within 0.5 points of each other on the seed they share. Training on our studio leaves contributed little to this. The model reached 79.0\% by choosing the species by name alone, and 76.4\% with a linear classifier trained on its features (\cref{tab:frozen}).  Its 214M training images~\citep{gu2026bioclip2} do not come from the sources of our field sets, but we did not search
 them for copies, so an overlap cannot be excluded. The backbones also differ in size, resolution, training schedule and pre-training data, so this comparison does not isolate the value of biological pre-training.
@@ -159,21 +162,31 @@ photographs, 23 points above the best ConvNeXt-T model.
 
 \subsection{From identification errors to ecological estimates}
 \label{sec:ecology}
-In the simulated surveys, plain ConvNeXt-T misjudged species composition by a Bray--Curtis dissimilarity of 0.44 on average (\cref{tab:ecology}). Assuming that all species are equally common, without looking at any photograph, gave 0.37. Strip pooling (0.35) was barely better than this
-assumption. Strong augmentation and plain ViT-S/16 brought the error down to about 0.3, ViT-S/16 with mask pooling to 0.25 and BioCLIP~2 to 0.16. Plain ConvNeXt-T misstated the counts of 60\% of the species by more than a factor of two, and BioCLIP~2 those of 16\%.
+In the simulated surveys, the composition recorded by plain ConvNeXt-T was 0.40--0.53 away from the truth in Bray--Curtis dissimilarity, depending on the evenness of the community (\cref{tab:ecology}). This is about three times the error of BioCLIP~2 (0.15--0.17). The order of the models roughly followed their accuracy.
+Within intermediate communities, plain ConvNeXt-T misstated the counts of 60\% of the species with at least five photographs by more than a factor of two, and BioCLIP~2 those of 16\%.
 
-The corrections from small labelled samples did not help. With 10 labelled field photographs per species, the average error was the same or higher than without correction for every model, and with 5 it was higher. With the error rates of the surveyed photographs themselves, the same correction
-reduced the error by 44--48\%. The method therefore works in principle, but it needs error rates that are known more precisely, and that hold for the photographs at hand.
+Whether such records are better than none depends on the community. In uneven communities, plain ConvNeXt-T came closer to the truth than the assumption that all species are equally common in 59\% of the surveys. In intermediate communities this fell to 19\% and in even ones to below 1\%. BioCLIP~2 was closer in at least 96\% of the surveys of every kind.
 
-False records accumulate over sites. With correct names, 20 photographs per site recorded a species at 29\% of the sites on average, close to the true occupancy of 30\%. With predicted names the share was 37--47\%, and
-30\% (BioCLIP~2) to 56\% (plain ConvNeXt-T) of the species-by-site records were false.
+Correction with 10 labelled photographs per species helped weak classifiers most. It cut the error of plain ConvNeXt-T from 0.44 to 0.33 in intermediate communities and by about half in even ones, but only from 0.53 to 0.48 in uneven ones, where it gave the better ViT-S models and BioCLIP~2 no gain. With so few labelled photographs, the chosen correction stopped after one to three steps in most surveys. It
+then stays close to equal shares, which suits even communities and not uneven ones. Without early stopping the pattern was reversed: a small gain in uneven communities and a loss in even ones. No corrected model reached the uncorrected BioCLIP~2. With the error rates of the surveyed photographs themselves,
+plain ConvNeXt-T improved to 0.18--0.26, so the method is limited by how well the rates are known.
+
+False records accumulate over sites (\cref{tab:occupancy}). When one photograph sufficed for a record, 30\% (BioCLIP~2) to 56\% (plain ConvNeXt-T) of the species-by-site records were false. Requiring three photographs reduced this to 6\% for BioCLIP~2 but only to 46\% for plain ConvNeXt-T, because many of its errors fall on the same wrong names. The stricter rule also misses more: BioCLIP~2 then recorded 51\% of the occupied sites
+instead of 87\%, against 61\% and 95\% with correct names.
+
+\begin{table*}[t]
+\centering
+\caption{Simulated surveys: mean Bray--Curtis dissimilarity between true and recorded species composition over 1{,}000 surveys, for three kinds of community. None: uncorrected; 10 labelled: corrected with 10 labelled field photographs per species; Known: corrected with the error rates of the surveyed photographs themselves.
+Accuracy: field accuracy, \%. The ranges over single surveys are wide (plain ConvNeXt-T, intermediate communities: 95\% between 0.29 and 0.60).}
+\label{tab:ecology}
+\small
+\resizebox{\textwidth}{!}{\input{figures/tab_ecology.tex}}
+\end{table*}
 
 \begin{table}[t]
 \centering
-\caption{Simulated surveys. Composition error: mean Bray--Curtis dissimilarity between true and recorded composition over 1{,}000 surveys (95\% range of the surveys in brackets), without correction, corrected with 5 or 10 labelled field photographs per species,
-and corrected with the error rates of the surveyed photographs themselves. Counts off: species (with at least five photographs in the survey) whose count is wrong by more than a factor of two, \%. Share of sites: sites at which a species is recorded, \% (true occupancy 30\%). False: records of a species
-at a site where it does not occur, \%.}
-\label{tab:ecology}
+\caption{Simulated sites: share of false records among all species-by-site records, and share of the truly occupied species-by-site combinations that were recorded (\%), when 1, 2 or 3 photographs are needed for a record (20 photographs per site, 30\% occupancy).}
+\label{tab:occupancy}
 \small
-\resizebox{\linewidth}{!}{\input{figures/tab_ecology.tex}}
+\resizebox{\linewidth}{!}{\input{figures/tab_occupancy.tex}}
 \end{table}
